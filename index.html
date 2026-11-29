@@ -3,11 +3,11 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>QuantCraft HK - 專業交易帳本</title>
+    <title>QuantCraft HK - Tactical Cockpit 3.0 戰術交易帳本</title>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <style>
         /* --- 基礎與全局設定 --- */
-        body { margin: 0 auto; padding: 0; background-color: #121212; color: #ffffff; font-family: sans-serif; max-width: 500px; min-height: 100vh; box-shadow: 0 0 20px rgba(0,0,0,0.8); position: relative; overflow-x: hidden;}
+        body { margin: 0 auto; padding: 0; background-color: #121212; color: #ffffff; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; max-width: 500px; min-height: 100vh; box-shadow: 0 0 20px rgba(0,0,0,0.8); position: relative; overflow-x: hidden;}
         .hidden { display: none !important; }
         
         /* --- 登入畫面 --- */
@@ -23,109 +23,179 @@
         .divider::before, .divider::after { content: ''; flex: 1; border-bottom: 1px solid #333; }
         .divider:not(:empty)::before { margin-right: .25em; } .divider:not(:empty)::after { margin-left: .25em; }
 
-        /* --- 主程式畫面 --- */
-        #app-screen { padding-bottom: 80px; min-height: 100vh; display: flex; flex-direction: column;}
-        .top-bar { display: flex; justify-content: space-between; padding: 20px; align-items: center;}
+        /* --- 主程式頂部欄 --- */
+        #app-screen { padding-bottom: 85px; min-height: 100vh; display: flex; flex-direction: column;}
+        .top-bar { display: flex; justify-content: space-between; padding: 16px 20px; align-items: center;}
         .top-icons { display: flex; align-items: center; gap: 8px; }
         .top-icons span { font-size: 1.2rem; cursor: pointer; }
-        .logout-btn { font-size: 0.8rem; background-color: #333; padding: 5px 10px; border-radius: 8px; cursor: pointer; color: #aaa; border: none;}
+        .logout-btn { font-size: 0.8rem; background-color: #333; padding: 6px 10px; border-radius: 8px; cursor: pointer; color: #aaa; border: none;}
         .csv-btn { font-size: 0.75rem; background-color: #00E676; color: #000; padding: 6px 8px; border-radius: 8px; cursor: pointer; border: none; font-weight: bold; display: flex; align-items: center; gap: 4px; white-space: nowrap;}
         .csv-btn.export { background-color: #4DA8DA; color: #fff; }
         .csv-btn.refresh { background-color: #FFD700; color: #000; }
 
-        /* --- 卡片與戶口標籤 --- */
-        .hero-card { background: linear-gradient(135deg, #1e1e1e 0%, #2d2d2d 100%); margin: 0 20px; padding: 25px 20px; border-radius: 20px; text-align: center; position: relative;}
-        .net-worth-title { color: #aaaaaa; font-size: 0.9rem; margin-bottom: 5px; }
-        .net-worth-value { font-size: 2.5rem; font-weight: bold; margin: 0; }
-        .profit { color: #00E676; } .loss { color: #FF1744; }
-        .last-update-label { font-size: 0.75rem; color: #888; margin-top: 15px; font-style: italic; }
+        /* --- Hero 總資產卡片 --- */
+        .hero-card { background: linear-gradient(135deg, #1e1e1e 0%, #2a2a2a 100%); margin: 0 16px; padding: 22px 16px; border-radius: 20px; text-align: center; position: relative; border: 1px solid #2f2f2f;}
+        .net-worth-title { color: #aaaaaa; font-size: 0.85rem; margin-bottom: 4px; }
+        .net-worth-value { font-size: 2.3rem; font-weight: bold; margin: 0; letter-spacing: -0.5px;}
+        .profit { color: #00E676; } .loss { color: #FF1744; } .gold { color: #FFD700; }
+        .last-update-label { font-size: 0.72rem; color: #888; margin-top: 12px; }
 
-        /* 🌟 重新排版：解決手機螢幕太窄字體重疊問題 */
-        .summary-box { display: flex; flex-wrap: wrap; background: rgba(0,0,0,0.25); margin-top: 15px; padding: 12px; border-radius: 12px; font-size: 0.85rem; border: 1px solid #333; gap: 12px 0;}
-        .summary-item { display: flex; flex-direction: column; align-items: center; width: 50%; box-sizing: border-box;}
+        .summary-box { display: flex; flex-wrap: wrap; background: rgba(0,0,0,0.3); margin-top: 14px; padding: 12px 8px; border-radius: 12px; font-size: 0.85rem; border: 1px solid #333; gap: 10px 0;}
+        .summary-item { display: flex; flex-direction: column; align-items: center; width: 50%; box-sizing: border-box; padding: 0 4px;}
         .summary-item:nth-child(1) { border-right: 1px solid #444; }
-        /* 累積回報率放底層霸全行，保證唔會疊字 */
-        .summary-item.full-width { width: 100%; border-top: 1px dashed #444; padding-top: 12px; }
-        .summary-label { color: #aaa; font-size: 0.75rem;}
-        .summary-val { font-weight: bold; font-size: 1rem; margin-top: 4px;}
+        .summary-item.full-width { width: 100%; border-top: 1px dashed #444; padding-top: 10px; }
+        .summary-label { color: #aaa; font-size: 0.73rem;}
+        .summary-val { font-weight: bold; font-size: 0.96rem; margin-top: 4px; word-break: break-all;}
 
-        .account-tabs { display: flex; justify-content: center; margin-top: 20px; gap: 10px; flex-wrap: wrap; }
-        .tab { background-color: #333; padding: 5px 15px; border-radius: 15px; font-size: 0.8rem; color: #ccc; cursor: pointer; }
+        .account-tabs { display: flex; justify-content: center; margin-top: 16px; gap: 8px; flex-wrap: wrap; }
+        .tab { background-color: #333; padding: 5px 13px; border-radius: 15px; font-size: 0.78rem; color: #ccc; cursor: pointer; }
         .tab.active { background-color: #007AFF; color: white; font-weight: bold; }
-        .tab-manage { background-color: #555; }
+        .tab-manage { background-color: #4a4a4a; }
 
-        /* --- 圖表與列表 --- */
-        .chart-wrapper { background-color: #1e1e1e; margin: 20px; padding: 20px; border-radius: 20px; box-shadow: 0 4px 10px rgba(0,0,0,0.3); display: none; }
-        .chart-title { text-align: center; font-size: 0.9rem; color: #aaa; margin-top: 0; margin-bottom: 15px; font-weight: bold;}
-        .section-container { padding: 0 20px 20px 20px; flex: 1;}
-        .section-title { font-size: 1.1rem; font-weight: bold; color: #eeeeee; margin: 0;}
-        .list-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; }
-        #sort-holdings { background: #333; color: #ccc; border: none; padding: 5px 10px; border-radius: 8px; font-size: 0.8rem; outline: none; cursor: pointer;}
-        .list-row { background-color: #1e1e1e; padding: 15px; border-radius: 15px; display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 12px; cursor: pointer; border: 1px solid transparent; transition: border 0.2s;}
-        .row-info { flex: 1; }
-        .row-info h4 { margin: 0; font-size: 1.1rem; }
-        .row-info p { margin: 5px 0 0 0; font-size: 0.8rem; color: #aaa; }
-        .row-right { text-align: right; margin-left: 10px; }
-        .row-right h4 { margin: 0; font-size: 1.1rem; }
-        .tags { display: flex; gap: 5px; margin-top: 8px; flex-wrap: wrap;}
-        .tag { font-size: 0.7rem; padding: 3px 8px; border-radius: 8px; }
-        .tag-green { background-color: rgba(0, 230, 118, 0.2); color: #00E676; border: 1px solid #00E676; }
-        .tag-red { background-color: rgba(255, 23, 68, 0.2); color: #FF1744; border: 1px solid #FF1744; }
-        .prof-panel { font-size: 0.75rem; color: #aaa; margin-top: 10px; border-top: 1px dashed #444; padding-top: 8px; line-height: 1.5; }
+        /* --- 圖表與持倉列表 --- */
+        .chart-wrapper { background-color: #1e1e1e; margin: 16px; padding: 18px; border-radius: 20px; box-shadow: 0 4px 10px rgba(0,0,0,0.3); display: none; border: 1px solid #2a2a2a;}
+        .chart-title { text-align: center; font-size: 0.9rem; color: #aaa; margin-top: 0; margin-bottom: 12px; font-weight: bold;}
+        .section-container { padding: 0 16px 20px 16px; flex: 1;}
+        .section-title { font-size: 1.05rem; font-weight: bold; color: #eeeeee; margin: 0;}
+        .list-header { display: flex; justify-content: space-between; align-items: center; margin: 16px 0 12px 0; }
+        #sort-holdings { background: #2c2c2c; color: #ddd; border: 1px solid #444; padding: 6px 10px; border-radius: 8px; font-size: 0.78rem; outline: none; cursor: pointer;}
+        
+        /* --- 3.0 機構級持倉卡片 + 富途牛牛直通鍵 --- */
+        .stock-card { background-color: #1e1e1e; padding: 15px; border-radius: 16px; margin-bottom: 12px; cursor: pointer; border: 1px solid #2b2b2b; transition: border 0.2s, box-shadow 0.2s;}
+        .stock-card:hover { border: 1px solid #555; }
+        .stock-card.alert-hit-tp { border: 1px solid #00E676; box-shadow: 0 0 12px rgba(0,230,118,0.18); }
+        .stock-card.alert-hit-sl { border: 1px solid #FF1744; box-shadow: 0 0 12px rgba(255,23,68,0.22); }
+        .card-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 10px; gap: 8px;}
+        .stock-title-group { flex: 1; }
+        .stock-title-group h4 { margin: 0; font-size: 1.05rem; color: #fff; display: flex; align-items: center; gap: 6px; flex-wrap: wrap;}
+        .cn-name-badge { color: #4DA8DA; font-weight: bold; font-size: 0.98rem; }
+        .acc-badge { font-size: 0.7rem; color: #aaa; background: #2f2f2f; padding: 2px 6px; border-radius: 5px; font-weight: normal;}
+        .stock-sub-meta { font-size: 0.76rem; color: #999; margin-top: 4px; }
+        .price-group { text-align: right; display: flex; flex-direction: column; align-items: flex-end; gap: 5px;}
+        .price-group .cur-price { font-size: 1.15rem; font-weight: bold; margin: 0; color: #fff;}
+
+        /* 🐮 富途牛牛專屬直通膠囊按鈕 */
+        .futu-link-btn { display: inline-flex; align-items: center; gap: 4px; background: linear-gradient(135deg, rgba(255,107,0,0.22) 0%, rgba(255,149,0,0.12) 100%); color: #FF8800; border: 1px solid rgba(255,136,0,0.6); padding: 3px 9px; border-radius: 12px; font-size: 0.72rem; font-weight: bold; text-decoration: none; white-space: nowrap; transition: transform 0.15s, background 0.15s;}
+        .futu-link-btn:active { transform: scale(0.95); background: rgba(255,107,0,0.35); }
+        .sub-quote-link { display: inline-flex; align-items: center; gap: 3px; background: #2d2d2d; color: #ccc; border: 1px solid #444; padding: 4px 10px; border-radius: 10px; font-size: 0.74rem; text-decoration: none; }
+
+        /* 四宮格帳面明細 */
+        .metrics-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; background: rgba(0,0,0,0.28); padding: 10px; border-radius: 10px; border: 1px solid #2c2c2c; margin-bottom: 10px; }
+        .metric-cell { display: flex; flex-direction: column; }
+        .metric-cell.right { text-align: right; align-items: flex-end; }
+        .metric-lbl { font-size: 0.7rem; color: #888; margin-bottom: 2px; }
+        .metric-num { font-size: 0.88rem; font-weight: bold; color: #eee; }
+        .weight-pill { font-size: 0.68rem; color: #4DA8DA; background: rgba(77,168,218,0.15); padding: 1px 5px; border-radius: 4px; margin-left: 4px; font-weight: normal;}
+
+        /* 首頁內嵌 52 週價格轉變雷達 */
+        .w52-box { background: #181818; padding: 8px 10px; border-radius: 8px; margin-bottom: 8px; border: 1px solid #262626;}
+        .w52-labels { display: flex; justify-content: space-between; font-size: 0.7rem; color: #999; margin-bottom: 5px; }
+        .w52-bar-bg { background: #333; height: 6px; border-radius: 3px; position: relative; overflow: hidden; width: 100%; }
+        .w52-bar-fill { height: 100%; border-radius: 3px; }
+        .w52-deltas { display: flex; justify-content: space-between; font-size: 0.69rem; margin-top: 5px; color: #aaa; }
+
+        .tags { display: flex; gap: 5px; flex-wrap: wrap; margin-top: 6px;}
+        .tag { font-size: 0.68rem; padding: 2px 7px; border-radius: 6px; }
+        .tag-green { background-color: rgba(0, 230, 118, 0.15); color: #00E676; border: 1px solid rgba(0, 230, 118, 0.5); }
+        .tag-red { background-color: rgba(255, 23, 68, 0.15); color: #FF1744; border: 1px solid rgba(255, 23, 68, 0.5); }
+        .tag-warn { background-color: rgba(255, 215, 0, 0.15); color: #FFD700; border: 1px solid rgba(255, 215, 0, 0.5); }
+        .tag-tp-hit { background: #00E676; color: #000; font-weight: bold; }
+        .tag-sl-hit { background: #FF1744; color: #fff; font-weight: bold; }
+
+        .prof-panel { font-size: 0.72rem; color: #999; margin-top: 8px; border-top: 1px dashed #333; padding-top: 7px; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 4px;}
         .prof-panel span.val { font-weight: bold; color: #ddd; }
 
-        /* 🌟 策略專頁 CSS */
-        .strategy-card { background-color: #1e1e1e; border-radius: 15px; padding: 20px; margin-bottom: 20px; box-shadow: 0 4px 10px rgba(0,0,0,0.3); }
-        .strategy-card h3 { margin-top: 0; color: #4DA8DA; border-bottom: 1px solid #333; padding-bottom: 10px; font-size: 1.1rem;}
-        .strat-row { display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-bottom: 1px dashed #333; }
+        /* --- 策略專頁 CSS --- */
+        .strategy-card { background-color: #1e1e1e; border-radius: 15px; padding: 18px; margin-bottom: 16px; box-shadow: 0 4px 10px rgba(0,0,0,0.3); border: 1px solid #2b2b2b;}
+        .strategy-card h3 { margin-top: 0; color: #4DA8DA; border-bottom: 1px solid #333; padding-bottom: 10px; font-size: 1.05rem;}
+        .strat-row { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px dashed #333; }
         .strat-row:last-child { border-bottom: none; padding-bottom: 0;}
-        .strat-name { font-weight: bold; font-size: 1rem; color:#fff;}
-        .strat-val { font-size: 0.9rem; font-weight: bold;}
+        .strat-name { font-weight: bold; font-size: 0.92rem; color:#fff;}
+        .strat-val { font-size: 0.85rem; font-weight: bold;}
         .progress-bg { background: #333; height: 8px; border-radius: 4px; position: relative; overflow: hidden; margin-top: 8px; width: 100%;}
         .progress-bar { height: 100%; border-radius: 4px; }
+        .kpi-mini-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; text-align: center; margin-top: 8px;}
+        .kpi-mini-box { background: #161616; padding: 10px 6px; border-radius: 10px; border: 1px solid #2c2c2c;}
+        .kpi-mini-box .lbl { font-size: 0.68rem; color: #888; }
+        .kpi-mini-box .val { font-size: 0.95rem; font-weight: bold; margin-top: 4px; }
 
         /* --- 導航與浮動按鈕 --- */
-        .fab { position: fixed; bottom: 90px; left: 50%; margin-left: 160px; width: 60px; height: 60px; background-color: #007AFF; color: white; border-radius: 50%; display: flex; justify-content: center; align-items: center; font-size: 2rem; box-shadow: 0 4px 10px rgba(0, 122, 255, 0.4); cursor: pointer; z-index: 10; transition: transform 0.2s;}
-        .bottom-nav { position: fixed; bottom: 0; left: 50%; transform: translateX(-50%); width: 100%; max-width: 500px; background-color: #1e1e1e; display: flex; justify-content: space-around; padding: 15px 0; border-top: 1px solid #333; z-index: 10; }
-        .nav-item { text-align: center; color: #888; font-size: 0.8rem; cursor: pointer; width: 50%;}
-        .nav-item.active { color: #007AFF; }
-        .nav-item span { display: block; font-size: 1.5rem; margin-bottom: 3px; }
+        .fab { position: fixed; bottom: 85px; left: 50%; margin-left: 160px; width: 56px; height: 56px; background-color: #007AFF; color: white; border-radius: 50%; display: flex; justify-content: center; align-items: center; font-size: 2rem; box-shadow: 0 4px 12px rgba(0, 122, 255, 0.5); cursor: pointer; z-index: 10;}
+        .bottom-nav { position: fixed; bottom: 0; left: 50%; transform: translateX(-50%); width: 100%; max-width: 500px; background-color: #1e1e1e; display: flex; justify-content: space-around; padding: 12px 0; border-top: 1px solid #333; z-index: 10; }
+        .nav-item { text-align: center; color: #888; font-size: 0.78rem; cursor: pointer; width: 50%;}
+        .nav-item.active { color: #007AFF; font-weight: bold;}
+        .nav-item span { display: block; font-size: 1.4rem; margin-bottom: 2px; }
 
-        /* --- 彈出視窗 --- */
-        .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background-color: rgba(0,0,0,0.8); z-index: 20; justify-content: center; align-items: center; }
-        .modal-content { background-color: #1e1e1e; padding: 25px; border-radius: 20px; width: 85%; max-width: 400px; max-height: 80vh; overflow-y: auto;}
-        .modal-content h3 { margin-top: 0; margin-bottom: 15px; color: #eee;}
-        .modal-content input, .modal-content select { width: 100%; padding: 10px; margin-bottom: 15px; background-color: #333; border: 1px solid #555; color: white; border-radius: 8px; box-sizing: border-box; }
-        .modal-buttons { display: flex; justify-content: space-between; margin-top: 10px;}
-        .btn { padding: 10px 20px; border-radius: 8px; border: none; font-weight: bold; cursor: pointer; }
+        /* --- 彈出視窗與 3.0 新模組 (智慧貼上 + 復盤標籤 + 溝貨沙盤) --- */
+        .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background-color: rgba(0,0,0,0.84); z-index: 20; justify-content: center; align-items: center; }
+        .modal-content { background-color: #1e1e1e; padding: 20px; border-radius: 20px; width: 90%; max-width: 420px; max-height: 86vh; overflow-y: auto; border: 1px solid #333; box-sizing: border-box;}
+        .modal-content h3 { margin-top: 0; margin-bottom: 12px; color: #eee;}
+        .modal-content input, .modal-content select, .modal-content textarea { width: 100%; padding: 10px; margin-bottom: 10px; background-color: #2c2c2c; border: 1px solid #555; color: white; border-radius: 8px; box-sizing: border-box; font-family: inherit;}
+        .modal-buttons { display: flex; justify-content: space-between; margin-top: 10px; gap: 10px;}
+        .btn { padding: 10px 18px; border-radius: 8px; border: none; font-weight: bold; cursor: pointer; }
         .btn-cancel { background-color: #555; color: white; }
         .btn-save { background-color: #007AFF; color: white; }
-        .api-search-box { display: flex; gap: 10px; margin-bottom: 15px; }
+        .api-search-box { display: flex; gap: 8px; margin-bottom: 10px; }
         .api-search-box input { margin-bottom: 0; flex: 1; }
-        .api-fetch-btn { background-color: #FFD700; color: #000; border: none; border-radius: 8px; padding: 0 15px; font-weight: bold; cursor: pointer; white-space: nowrap; }
-        .acc-manage-row { padding: 15px; background-color: #2c2c2c; margin-bottom: 10px; border-radius: 10px; display: flex; flex-direction: column; gap: 10px;}
-        .acc-manage-title { font-weight: bold; font-size: 1.1rem; color: #fff;}
+        .api-fetch-btn { background-color: #FFD700; color: #000; border: none; border-radius: 8px; padding: 0 12px; font-weight: bold; cursor: pointer; white-space: nowrap; font-size: 0.82rem;}
+        
+        /* 📋 智慧剪貼簿解析框 */
+        .smart-parse-box { background: rgba(0, 122, 255, 0.1); border: 1px dashed #007AFF; border-radius: 10px; padding: 10px; margin-bottom: 12px; }
+        .smart-parse-header { display: flex; justify-content: space-between; align-items: center; font-size: 0.76rem; color: #4DA8DA; font-weight: bold; margin-bottom: 6px; }
+        .smart-parse-row { display: flex; gap: 6px; }
+        .smart-parse-row input { margin-bottom: 0; font-size: 0.78rem; padding: 7px 9px; background: #1a1a1a; }
+        .smart-parse-btn { background: #007AFF; color: #fff; border: none; border-radius: 7px; padding: 0 10px; font-size: 0.75rem; font-weight: bold; cursor: pointer; white-space: nowrap;}
+
+        /* 📝 戰術標籤膠囊 */
+        .chip-group { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; }
+        .tactic-chip { font-size: 0.72rem; padding: 4px 9px; border-radius: 12px; background: #2c2c2c; color: #bbb; border: 1px solid #444; cursor: pointer; user-select: none;}
+        .tactic-chip.selected { background: rgba(0,122,255,0.25); color: #4DA8DA; border-color: #007AFF; font-weight: bold;}
+
+        /* 彈窗雙分頁切換器 (歷史與設定 vs 溝貨沙盤) */
+        .modal-seg-tabs { display: flex; background: #141414; padding: 4px; border-radius: 10px; margin-bottom: 12px; border: 1px solid #333; }
+        .modal-seg-btn { flex: 1; text-align: center; padding: 7px 0; font-size: 0.82rem; color: #888; border-radius: 7px; cursor: pointer; font-weight: bold; }
+        .modal-seg-btn.active { background: #007AFF; color: #fff; }
+
+        /* 🧮 溝貨沙盤結果面板 */
+        .sim-result-card { background: #161616; border: 1px solid #333; border-radius: 12px; padding: 12px; margin-top: 8px; }
+        .sim-compare-row { display: flex; justify-content: space-between; font-size: 0.82rem; padding: 6px 0; border-bottom: 1px dashed #2b2b2b; }
+        .sim-compare-row:last-child { border-bottom: none; }
+        .quick-qty-btns { display: flex; gap: 6px; margin-bottom: 10px; }
+        .quick-qty-btns button { flex: 1; background: #2c2c2c; color: #ddd; border: 1px solid #444; border-radius: 6px; padding: 5px 0; font-size: 0.74rem; cursor: pointer; }
+
+        .custom-override-box { background: #252525; padding: 10px; border-radius: 10px; margin-bottom: 10px; border: 1px solid #383838;}
+        .custom-override-box label { font-size: 0.73rem; color: #aaa; display: block; margin-bottom: 6px;}
+        .override-row { display: flex; gap: 6px; margin-bottom: 6px;}
+        .override-row:last-child { margin-bottom: 0; }
+        .override-row input { margin-bottom: 0; padding: 7px 8px; font-size: 0.8rem; }
+
+        .acc-manage-row { padding: 14px; background-color: #2c2c2c; margin-bottom: 10px; border-radius: 10px; display: flex; flex-direction: column; gap: 10px;}
+        .acc-manage-title { font-weight: bold; font-size: 1.05rem; color: #fff;}
         .acc-manage-actions { display: flex; gap: 8px; width: 100%; }
         .acc-manage-actions button { flex: 1; border: none; border-radius: 5px; padding: 8px 0; cursor: pointer; font-weight: bold; font-size: 0.8rem; }
         .btn-edit { background: #FFD700; color: #000; }
         .btn-delete { background: #444; color: white; }
         .btn-clear { background: #9966FF; color: white; } 
-        .history-item { padding: 12px 0; border-bottom: 1px solid #333; display: flex; justify-content: space-between; align-items: center;}
+        .history-item { padding: 10px 0; border-bottom: 1px solid #333; display: flex; justify-content: space-between; align-items: flex-start;}
         .history-item:last-child { border-bottom: none; }
         .type-buy { color: #00E676; font-weight: bold; }
         .type-sell { color: #FF1744; font-weight: bold; }
-        .history-detail p { margin: 4px 0 0 0; font-size: 0.85rem; color: #bbb;}
-        .history-actions { display: flex; gap: 15px; }
-        .history-edit { background: none; border: none; color: #FFD700; cursor: pointer; font-size: 1.3rem; padding: 0;}
-        .history-delete { background: none; border: none; color: #888; cursor: pointer; font-size: 1.3rem; padding: 0;}
+        .type-div { color: #FFD700; font-weight: bold; }
+        .history-detail p { margin: 3px 0 0 0; font-size: 0.8rem; color: #bbb;}
+        .note-pill { display: inline-block; background: rgba(77,168,218,0.15); color: #7cc6fe; border: 1px solid rgba(77,168,218,0.35); border-radius: 5px; padding: 1px 6px; font-size: 0.7rem; margin-right: 4px; margin-top: 4px;}
+        .history-actions { display: flex; gap: 12px; padding-top: 2px;}
+        .history-edit { background: none; border: none; color: #FFD700; cursor: pointer; font-size: 1.15rem; padding: 0;}
+        .history-delete { background: none; border: none; color: #888; cursor: pointer; font-size: 1.15rem; padding: 0;}
         @media (max-width: 500px) { .fab { left: auto; right: 20px; margin-left: 0; } }
     </style>
 </head>
 <body>
 
+    <!-- 登入畫面 -->
     <div id="auth-screen">
         <div class="auth-box">
             <h2>QuantCraft HK</h2>
+            <p style="font-size:0.75rem; color:#888; margin-top:-10px; margin-bottom:15px;">Tactical Cockpit 3.0 戰術駕駛艙</p>
             <div id="auth-error" class="auth-error"></div>
             <input type="email" id="email-input" placeholder="電郵地址">
             <input type="password" id="password-input" placeholder="密碼 (最少 6 位)">
@@ -140,6 +210,7 @@
         </div>
     </div>
 
+    <!-- 主程式畫面 -->
     <div id="app-screen" class="hidden">
         <div class="top-bar">
             <div class="top-icons">
@@ -154,9 +225,10 @@
             </div>
         </div>
 
+        <!-- 分頁 1：主力看板 -->
         <div id="page-dashboard">
             <div class="hero-card">
-                <div class="net-worth-title">總資產現值 (HKD)</div>
+                <div class="net-worth-title">總資產現值 (折算 HKD)</div>
                 <h1 class="net-worth-value" id="total-asset">$0.00</h1>
                 
                 <div class="summary-box" id="summary-box">
@@ -169,8 +241,9 @@
                         <span class="summary-val profit" id="daily-pl">+$0.00</span>
                     </div>
                     <div class="summary-item full-width">
-                        <span class="summary-label">累積回報率</span>
+                        <span class="summary-label">持倉帳面盈虧 / 連息總回報</span>
                         <span class="summary-val profit" id="total-return">+$0.00 (0.00%)</span>
+                        <span style="font-size:0.75rem; color:#FFD700; margin-top:3px;" id="total-div-banner">💰 累積收息 + 已實現: $0.00</span>
                     </div>
                 </div>
 
@@ -179,7 +252,7 @@
             </div>
 
             <div class="chart-wrapper" id="chart-section">
-                <h3 class="chart-title">📊 資產配置比例</h3>
+                <h3 class="chart-title">📊 資產配置比例 (按現價總值)</h3>
                 <canvas id="portfolioChart"></canvas>
             </div>
 
@@ -187,9 +260,11 @@
                 <div class="list-header">
                     <div class="section-title" id="holdings-title">全部 持倉</div>
                     <select id="sort-holdings" onchange="renderDashboard()">
+                        <option value="val-desc">排序: 現價總值最高</option>
                         <option value="recent">排序: 最新交易</option>
-                        <option value="pl-desc">排序: 利潤最高</option>
+                        <option value="pl-desc">排序: 總利潤最高</option>
                         <option value="pl-asc">排序: 虧損最多</option>
+                        <option value="w52-low">排序: 最接近52週底</option>
                         <option value="name">排序: 代號 A-Z</option>
                     </select>
                 </div>
@@ -198,19 +273,36 @@
             </div>
         </div>
 
+        <!-- 分頁 2：智能分析策略 -->
         <div id="page-strategy" class="hidden section-container" style="padding-top: 10px;">
-             <h2 style="margin-top:0; color:#eee; font-size:1.4rem;">🧩 智能分析策略</h2>
-             <p style="font-size:0.8rem; color:#aaa; margin-top:-10px; margin-bottom:20px;">基於 Google Finance 即時數據分析您的持倉</p>
+             <h2 style="margin-top:0; color:#eee; font-size:1.35rem;">🧩 戰術分析與復盤中心</h2>
+             <p style="font-size:0.8rem; color:#aaa; margin-top:-10px; margin-bottom:18px;">目標止蝕雷達、交易勝率摩擦成本與估值掃描</p>
              
+             <!-- 3.0 新增：交易戰績與摩擦成本統計 -->
+             <div class="strategy-card">
+                 <h3>🏆 交易戰績與摩擦成本統計</h3>
+                 <div class="kpi-mini-grid" id="strategy-journal-kpis"></div>
+             </div>
+
+             <!-- 3.0 新增：目標價 / 止蝕價觸價雷達 -->
+             <div class="strategy-card">
+                 <h3>🚨 目標食糊 / 防守止蝕雷達</h3>
+                 <p style="font-size:0.74rem; color:#888; margin-top:-5px;">點擊看板任何股票即可設定目標價與止蝕價</p>
+                 <div id="strategy-alerts-list">載入中...</div>
+             </div>
+
+             <div class="strategy-card">
+                 <h3>🏛️ 重倉集中度與收息貢獻 Top 5</h3>
+                 <div id="strategy-weight-list">載入中...</div>
+             </div>
+
              <div class="strategy-card">
                  <h3>⚖️ 估值分佈 (P/E 雷達)</h3>
-                 <p style="font-size:0.75rem; color:#888; margin-top:-5px;">找出持倉中偏平與偏貴的股票</p>
                  <div id="strategy-pe-list">載入中...</div>
              </div>
 
              <div class="strategy-card">
-                 <h3>🎯 52週高低位雷達</h3>
-                 <p style="font-size:0.75rem; color:#888; margin-top:-5px;">判斷現價身處一年內的高位還是低位</p>
+                 <h3>🎯 52週高低位強弱雷達</h3>
                  <div id="strategy-52w-list">載入中...</div>
              </div>
         </div>
@@ -221,13 +313,28 @@
             <div class="nav-item" onclick="switchPage('strategy')"><span>🧩</span>策略</div>
         </div>
 
+        <!-- 新增 / 修改交易 Modal (含 📋 智慧文字解析 + 📝 復盤標籤筆記) -->
         <div class="modal" id="add-modal">
             <div class="modal-content">
-                <h3 id="transaction-modal-title">新增交易紀錄</h3>
-                <div style="display:flex; gap:10px; margin-bottom:15px;">
+                <h3 id="transaction-modal-title">新增交易 / 派息紀錄</h3>
+
+                <!-- 📋 方案 5：智慧文字貼上極速解析 -->
+                <div class="smart-parse-box">
+                    <div class="smart-parse-header">
+                        <span>📋 智慧貼上成交短訊自動填表</span>
+                        <span style="cursor:pointer; text-decoration:underline;" onclick="pasteFromClipboard()">一鍵貼上</span>
+                    </div>
+                    <div class="smart-parse-row">
+                        <input type="text" id="smart-parse-input" placeholder="例: 買入 0700 200股 @385.6 手續費15">
+                        <button class="smart-parse-btn" onclick="runSmartParse()">⚡ 解析</button>
+                    </div>
+                </div>
+
+                <div style="display:flex; gap:10px; margin-bottom:10px;">
                     <select id="input-type" style="flex:1; margin-bottom:0; font-weight:bold;">
                         <option value="BUY">🟢 買入 (BUY)</option>
                         <option value="SELL">🔴 賣出 (SELL)</option>
+                        <option value="DIVIDEND">💰 派息收息 (DIV)</option>
                     </select>
                     <input type="date" id="input-date" style="flex:1; margin-bottom:0;">
                 </div>
@@ -236,22 +343,36 @@
                 
                 <div class="api-search-box">
                     <input type="text" id="input-symbol" placeholder="代號 (例: 0700 或 AAPL)">
-                    <button class="api-fetch-btn" id="fetch-price-btn">🔍 輔助查價</button>
+                    <button class="api-fetch-btn" id="fetch-price-btn">🔍 查價及名稱</button>
                 </div>
-                <div id="validated-name" style="color: #00E676; font-size: 0.8rem; margin-top: -10px; margin-bottom: 10px; height: 15px;"></div>
+                <input type="text" id="input-custom-name" placeholder="股票中文名稱 (自動帶出或手動輸入)">
+                <div id="validated-name" style="color: #00E676; font-size: 0.76rem; margin-top: -4px; margin-bottom: 8px; min-height: 14px;"></div>
 
-                <div style="display:flex; gap:10px;">
+                <div style="display:flex; gap:10px;" id="qty-price-row">
                     <div style="flex:1; display:flex; flex-direction:column;">
-                        <input type="number" id="input-shares" placeholder="股數 (例: 100)" style="margin-bottom:5px;">
-                        <div id="available-shares-hint" style="color:#aaa; font-size:0.75rem; display:none; padding-left:5px;"></div>
+                        <input type="number" step="any" id="input-shares" placeholder="股數 (例: 100)" style="margin-bottom:4px;">
+                        <div id="available-shares-hint" style="color:#aaa; font-size:0.72rem; display:none; padding-left:4px; margin-bottom:6px;"></div>
                     </div>
                     <div style="flex:1;">
-                        <input type="number" id="input-price" placeholder="成交價">
+                        <input type="number" step="any" id="input-price" placeholder="成交價">
                     </div>
                 </div>
                 
-                <input type="number" id="input-fee" placeholder="總手續費 (HKD)">
-                <input type="number" id="input-current-market-price" placeholder="此股票當前最新市價 (選填)" style="border-color:#007AFF;">
+                <input type="number" step="any" id="input-fee" placeholder="總手續費 (選填，預設 0)">
+                <input type="number" step="any" id="input-current-market-price" placeholder="手動指定最新市價 (選填，專治無報價股)" style="border-color:#007AFF;">
+
+                <!-- 📝 方案 5：交易復盤戰術標籤與買賣邏輯筆記 -->
+                <div style="margin-top:4px; margin-bottom:10px;">
+                    <div style="font-size:0.74rem; color:#aaa; margin-bottom:6px;">📝 買賣戰術標籤與復盤筆記 (選填)：</div>
+                    <div class="chip-group" id="tactic-chips-container">
+                        <span class="tactic-chip" onclick="toggleChip(this)">#撈底收息</span>
+                        <span class="tactic-chip" onclick="toggleChip(this)">#溝淡降本</span>
+                        <span class="tactic-chip" onclick="toggleChip(this)">#業績突破</span>
+                        <span class="tactic-chip" onclick="toggleChip(this)">#目標食糊</span>
+                        <span class="tactic-chip" onclick="toggleChip(this)">#破位止蝕</span>
+                    </div>
+                    <input type="text" id="input-note" placeholder="簡短記錄買賣原因 (例: 跌近52週底分注吸納)" style="margin-bottom:0; font-size:0.82rem;">
+                </div>
                 
                 <div class="modal-buttons">
                     <button class="btn btn-cancel" onclick="document.getElementById('add-modal').style.display='none'">取消</button>
@@ -260,11 +381,12 @@
             </div>
         </div>
 
+        <!-- 戶口管理 Modal -->
         <div class="modal" id="account-manage-modal">
             <div class="modal-content">
                 <h3>⚙️ 戶口管理</h3>
                 <div style="display:flex; gap:10px; margin-bottom:15px;">
-                    <input type="text" id="new-account-name" placeholder="新增戶口 (例: 牛牛)">
+                    <input type="text" id="new-account-name" placeholder="新增戶口 (例: 牛牛)" style="margin-bottom:0;">
                     <button class="btn btn-save" onclick="addAccount()" style="white-space:nowrap;">新增</button>
                 </div>
                 <div id="account-list-container"></div>
@@ -274,6 +396,7 @@
             </div>
         </div>
 
+        <!-- 安全驗證 Modal -->
         <div class="modal" id="reauth-modal">
             <div class="modal-content">
                 <h3 style="color: #FF1744;">🔐 安全驗證</h3>
@@ -286,12 +409,67 @@
             </div>
         </div>
 
+        <!-- 個股戰術彈窗：結合 [📑 歷史與目標設定] + [🧮 溝貨沙盤模擬器] + [🐮 富途直通車] -->
         <div class="modal" id="history-modal">
             <div class="modal-content">
-                <h3 id="history-title">股票紀錄</h3>
-                <div id="history-list-container" style="background:#222; border-radius:10px; padding:10px; max-height: 50vh; overflow-y: auto;"></div>
-                <div class="modal-buttons" style="justify-content:center; margin-top:20px;">
-                    <button class="btn btn-cancel" onclick="document.getElementById('history-modal').style.display='none'">關閉</button>
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px; flex-wrap:wrap;">
+                    <h3 id="history-title" style="margin:0; font-size:1.05rem;">股票紀錄</h3>
+                    <div style="display:flex; gap:6px;" id="modal-quote-links"></div>
+                </div>
+
+                <!-- 雙分頁切換 -->
+                <div class="modal-seg-tabs">
+                    <div class="modal-seg-btn active" id="seg-btn-hist" onclick="switchStockModalTab('hist')">📑 紀錄與目標價</div>
+                    <div class="modal-seg-btn" id="seg-btn-sim" onclick="switchStockModalTab('sim')">🧮 溝貨/加倉沙盤</div>
+                </div>
+                
+                <!-- Tab A: 歷史紀錄 + 中文名鎖價 + 目標/止蝕價設定 -->
+                <div id="stock-tab-hist">
+                    <div class="custom-override-box">
+                        <label>🏷️ 中文股名 / 手動鎖價 / 🎯 止賺與止蝕燈號設定</label>
+                        <div class="override-row">
+                            <input type="text" id="override-stock-name" placeholder="中文名稱" style="flex:1.2;">
+                            <input type="number" step="any" id="override-stock-price" placeholder="手動現價" style="flex:0.9;">
+                        </div>
+                        <div class="override-row">
+                            <input type="number" step="any" id="override-target-price" placeholder="🎯 目標食糊價" style="border-color:rgba(0,230,118,0.5);">
+                            <input type="number" step="any" id="override-stop-price" placeholder="🛡️ 防守止蝕價" style="border-color:rgba(255,23,68,0.5);">
+                            <button class="btn btn-save" id="override-save-btn" style="padding:0 12px; font-size:0.78rem; white-space:nowrap;">儲存設定</button>
+                        </div>
+                    </div>
+
+                    <div id="history-list-container" style="background:#222; border-radius:10px; padding:10px; max-height: 36vh; overflow-y: auto;"></div>
+                </div>
+
+                <!-- Tab B: 🧮 方案 3 溝貨 / 加倉沙盤模擬器 -->
+                <div id="stock-tab-sim" class="hidden">
+                    <div style="font-size:0.76rem; color:#aaa; margin-bottom:8px;">模擬在落單前買入更多股份，即時預演新均價、回本距離及倉位集中度：</div>
+                    <div class="quick-qty-btns">
+                        <button onclick="adjustSimQty(100)">+100股</button>
+                        <button onclick="adjustSimQty(500)">+500股</button>
+                        <button onclick="adjustSimQty(1000)">+1,000股</button>
+                        <button onclick="adjustSimQty(2000)">+2,000股</button>
+                    </div>
+                    <div style="display:flex; gap:8px;">
+                        <div style="flex:1;">
+                            <label style="font-size:0.72rem; color:#888;">模擬買入股數</label>
+                            <input type="number" step="any" id="sim-buy-shares" placeholder="股數" oninput="runPositionSim()">
+                        </div>
+                        <div style="flex:1;">
+                            <label style="font-size:0.72rem; color:#888;">模擬買入價</label>
+                            <input type="number" step="any" id="sim-buy-price" placeholder="買入價" oninput="runPositionSim()">
+                        </div>
+                    </div>
+
+                    <div class="sim-result-card" id="sim-result-output">
+                        請輸入模擬股數與買入價...
+                    </div>
+
+                    <button class="btn btn-save" style="width:100%; margin-top:12px; background:#00E676; color:#000;" id="sim-convert-btn">⚡ 將此模擬數字轉為正式買入紀錄</button>
+                </div>
+
+                <div class="modal-buttons" style="justify-content:center; margin-top:14px;">
+                    <button class="btn btn-cancel" onclick="document.getElementById('history-modal').style.display='none'">關閉視窗</button>
                 </div>
             </div>
         </div>
@@ -316,52 +494,229 @@
         const auth = getAuth(app);
         const googleProvider = new GoogleAuthProvider();
 
+        // 內建常用港美股中文名稱字典
+        const BUILTIN_STOCK_NAMES = {
+            "0001.HK": "長和", "0002.HK": "中電控股", "0003.HK": "香港中華煤氣", "0005.HK": "匯豐控股",
+            "0006.HK": "電能實業", "0011.HK": "恒生銀行", "0012.HK": "恒基地產", "0016.HK": "新鴻基地產",
+            "0017.HK": "新世界發展", "0027.HK": "銀河娛樂", "0066.HK": "港鐵公司", "0138.HK": "中建富通",
+            "0165.HK": "中國光大控股", "0175.HK": "吉利汽車", "0267.HK": "中信股份", "0288.HK": "萬洲國際",
+            "0291.HK": "華潤啤酒", "0340.HK": "潼關黃金", "0386.HK": "中國石油化工", "0388.HK": "香港交易所",
+            "0432.HK": "盈科大衍地產", "0510.HK": "時富金融服務", "0639.HK": "首鋼資源", "0669.HK": "創科實業",
+            "0688.HK": "中國海外發展", "0689.HK": "長盈集團", "0700.HK": "騰訊控股", "0728.HK": "中國電信",
+            "0762.HK": "中國聯通", "0823.HK": "領展房產基金", "0857.HK": "中國石油股份", "0883.HK": "中國海洋石油",
+            "0939.HK": "建設銀行", "0941.HK": "中國移動", "0981.HK": "中芯國際", "0992.HK": "聯想集團",
+            "0998.HK": "中信銀行", "1024.HK": "快手", "1088.HK": "中國神華", "1093.HK": "石藥集團",
+            "1109.HK": "華潤置地", "1113.HK": "長實集團", "1205.HK": "中信資源", "1211.HK": "比亞迪股份",
+            "1288.HK": "農業銀行", "1299.HK": "友邦保險", "1359.HK": "中國信達", "1398.HK": "工商銀行",
+            "1810.HK": "小米集團", "1816.HK": "中廣核電力", "1898.HK": "中煤能源", "1919.HK": "中遠海控",
+            "1928.HK": "金沙中國", "2015.HK": "理想汽車", "2269.HK": "藥明生物", "2318.HK": "中國平安",
+            "2319.HK": "蒙牛乳業", "2382.HK": "舜宇光學", "2388.HK": "中銀香港", "2600.HK": "中國鋁業",
+            "2628.HK": "中國人壽", "2800.HK": "盈富基金", "2823.HK": "安碩A50", "2828.HK": "恒生中國企業",
+            "2866.HK": "中遠海發", "3033.HK": "南方恒生科技", "3690.HK": "美團", "3968.HK": "招商銀行",
+            "3988.HK": "中國銀行", "6837.HK": "海通證券", "6881.HK": "中國銀河", "6886.HK": "華泰證券",
+            "9618.HK": "京東集團", "9888.HK": "百度集團", "9988.HK": "阿里巴巴", "9999.HK": "網易",
+            "AAPL": "蘋果 Apple", "NVDA": "輝達 NVIDIA", "TSLA": "特斯拉 Tesla", "MSFT": "微軟 Microsoft",
+            "GOOGL": "谷歌 Alphabet", "AMZN": "亞馬遜 Amazon", "META": "Meta", "VOO": "標普500 ETF", "QQQ": "納指100 ETF"
+        };
+
         let currentUser = null; 
         let transactions = []; 
         let marketPrices = {}; 
         let stockDetails = {}; 
+        let stockTargets = {}; // 🌟 3.0 儲存每隻股票 { tp: 目標價, sl: 止蝕價 }
         let myAccounts = ['富途', '匯豐', 'IB']; 
         let currentTab = '全部';
         let isHidden = false;
         let lastUpdatedTime = "從未更新"; 
+        let usdToHkdRate = 7.8;
         
         let portfolioChart = null; 
         let cloudStockNames = {}; 
         let editingTxnId = null;
+        let activeModalContext = { account: '', symbol: '' };
 
         function cleanTicker(rawSymbol) {
             if (!rawSymbol) return "";
-            let clean = rawSymbol.split(' ')[0].trim();
+            let clean = rawSymbol.split(' ')[0].trim().toUpperCase();
             if (clean.startsWith('HKG:')) clean = clean.replace('HKG:', '') + '.HK';
             if (/^\d{1,5}$/.test(clean)) {
-                clean = clean.padStart(4, '0') + '.HK';
+                clean = (clean.length <= 4 ? clean.padStart(4, '0') : clean) + '.HK';
+            } else if (/^\d{1,5}\.HK$/.test(clean)) {
+                let numPart = clean.replace('.HK', '');
+                clean = (numPart.length <= 4 ? numPart.padStart(4, '0') : numPart) + '.HK';
             }
-            return clean.toUpperCase();
+            return clean;
+        }
+
+        // 🐮 方案 1：自動轉換為富途牛牛 Universal Link (手機自動喚醒牛牛 App，電腦開網頁版)
+        function getFutuUrl(rawSymbol) {
+            let sym = cleanTicker(rawSymbol);
+            if (!sym) return "https://www.futunn.com/";
+            if (sym.endsWith('.HK')) {
+                let code = sym.replace('.HK', '').padStart(5, '0'); // 富途港股標準為 5 位數，如 00700-HK
+                return `https://www.futunn.com/stock/${code}-HK`;
+            }
+            return `https://www.futunn.com/stock/${sym}-US`;
+        }
+
+        function getYahooWebUrl(rawSymbol) {
+            let sym = cleanTicker(rawSymbol);
+            return `https://hk.finance.yahoo.com/quote/${encodeURIComponent(sym)}`;
+        }
+
+        function getStockNameOnly(rawSymbol) {
+            let sym = cleanTicker(rawSymbol);
+            if (!sym) return "";
+            if (cloudStockNames && cloudStockNames[sym]) return cloudStockNames[sym];
+            if (BUILTIN_STOCK_NAMES[sym]) return BUILTIN_STOCK_NAMES[sym];
+            if (stockDetails[sym] && stockDetails[sym].name) return stockDetails[sym].name;
+            return "";
         }
 
         function getDisplayName(rawSymbol) {
-            let cleanSymbol = cleanTicker(rawSymbol);
-            if (!cleanSymbol) return "未知股票";
-            if (cloudStockNames && cloudStockNames[cleanSymbol]) return `${cleanSymbol} ${cloudStockNames[cleanSymbol]}`;
-            return cleanSymbol; 
+            let sym = cleanTicker(rawSymbol);
+            if (!sym) return "未知股票";
+            let name = getStockNameOnly(sym);
+            return name ? `${sym} ${name}` : sym;
+        }
+
+        function isUSDStock(sym) {
+            let clean = cleanTicker(sym);
+            let cur = (stockDetails[clean] && stockDetails[clean].currency) ? stockDetails[clean].currency.toUpperCase() : "";
+            if (cur === "USD") return true;
+            if (cur === "HKD") return false;
+            return !clean.endsWith('.HK');
+        }
+
+        function getFxRate(sym) {
+            return isUSDStock(sym) ? usdToHkdRate : 1;
         }
 
         function formatMarketCap(mc) {
-            if (!mc || isNaN(mc)) return "-";
+            if (!mc || isNaN(mc) || mc <= 0) return "-";
             if (mc >= 1e12) return (mc / 1e12).toFixed(2) + "T";
             if (mc >= 1e9) return (mc / 1e9).toFixed(2) + "B";
-            if (mc >= 1e6) return (mc / 1e6).toFixed(2) + "M";
+            if (mc >= 1e6) return (mc / 1e6).toFixed(1) + "M";
             return mc.toLocaleString();
         }
 
         function getPEAdvice(pe) {
-            if (!pe || isNaN(pe) || pe <= 0) return "<span style='color:#888'>無盈利/未知</span>";
-            if (pe < 15) return "<span style='color:#00E676'>估值偏低 🟢</span>";
-            if (pe <= 30) return "<span style='color:#FFD700'>估值合理 🟡</span>";
-            return "<span style='color:#FF1744'>估值偏高 🔴</span>";
+            if (!pe || isNaN(pe) || pe <= 0) return "<span style='color:#888'>無/虧損</span>";
+            if (pe < 15) return "<span style='color:#00E676'>偏低🟢</span>";
+            if (pe <= 30) return "<span style='color:#FFD700'>合理🟡</span>";
+            return "<span style='color:#FF1744'>偏高🔴</span>";
         }
 
         document.getElementById('input-date').valueAsDate = new Date();
+
+        // 📋 方案 5：智慧文字貼上解析器
+        window.pasteFromClipboard = async function() {
+            try {
+                const text = await navigator.clipboard.readText();
+                if (text) {
+                    document.getElementById('smart-parse-input').value = text;
+                    runSmartParse();
+                } else {
+                    alert("剪貼簿目前沒有文字，請直接長按輸入框貼上！");
+                }
+            } catch (e) {
+                alert("瀏覽器權限限制自動讀取，請在輸入框長按選擇「貼上」，再按 ⚡ 解析！");
+            }
+        };
+
+        window.runSmartParse = function() {
+            const raw = document.getElementById('smart-parse-input').value.trim();
+            if (!raw) return;
+
+            // 1. 判斷買賣 / 派息方向
+            let detectedType = 'BUY';
+            if (/(賣出|沽出|SELL|SOLD)/i.test(raw)) detectedType = 'SELL';
+            else if (/(派息|股息|收息|DIVIDEND|DIV)/i.test(raw)) detectedType = 'DIVIDEND';
+            document.getElementById('input-type').value = detectedType;
+            document.getElementById('input-type').dispatchEvent(new Event('change'));
+
+            // 2. 偵測日期 (支援 YYYY-MM-DD 或 YYYY/MM/DD)
+            const dateMatch = raw.match(/(20\d{2})[-/.](\d{1,2})[-/.](\d{1,2})/);
+            if (dateMatch) {
+                document.getElementById('input-date').value = `${dateMatch[1]}-${dateMatch[2].padStart(2,'0')}-${dateMatch[3].padStart(2,'0')}`;
+            }
+
+            // 3. 偵測代號 (支援 00700.HK / 0700 / AAPL 等)
+            let symFound = "";
+            const hkExplicit = raw.match(/\b(\d{4,5})\.HK\b/i);
+            const usTicker = raw.match(/\b([A-Z]{2,5})\b/);
+            const pureDigits = raw.match(/(?:代號|股票|買入|賣出|沽出|\s)(\d{3,5})(?![0-9.]|股|元)/);
+            if (hkExplicit) symFound = cleanTicker(hkExplicit[1] + '.HK');
+            else if (usTicker && !['BUY','SELL','HKD','USD','DIV','SOLD'].includes(usTicker[1].toUpperCase())) symFound = cleanTicker(usTicker[1]);
+            else if (pureDigits) symFound = cleanTicker(pureDigits[1]);
+
+            if (symFound) {
+                document.getElementById('input-symbol').value = symFound;
+                const knownCn = getStockNameOnly(symFound);
+                if (knownCn) document.getElementById('input-custom-name').value = knownCn;
+            }
+
+            // 4. 偵測股數 (例: 200股 / 1,000 股 / 500 shares)
+            const sharesMatch = raw.match(/([\d,]+)\s*(?:股|shares|shs)/i);
+            if (sharesMatch) {
+                document.getElementById('input-shares').value = parseFloat(sharesMatch[1].replace(/,/g, ''));
+            }
+
+            // 5. 偵測成交價 (例: @385.6 / 價格 45.2 / HK$15.6 / $130.5)
+            const priceMatch = raw.match(/(?:@|成交價|價格|價位|HK\$|US\$|\$)\s*([\d,]+(?:\.\d+)?)/i);
+            if (priceMatch) {
+                document.getElementById('input-price').value = parseFloat(priceMatch[1].replace(/,/g, ''));
+            }
+
+            // 6. 偵測手續費 (例: 手續費 15 / 佣金 25.5 / fee 10)
+            const feeMatch = raw.match(/(?:手續費|佣金|費用|fee)[:\s$]*([\d,]+(?:\.\d+)?)/i);
+            if (feeMatch) {
+                document.getElementById('input-fee').value = parseFloat(feeMatch[1].replace(/,/g, ''));
+            }
+
+            document.getElementById('validated-name').style.color = "#00E676";
+            document.getElementById('validated-name').innerText = "⚡ 已自動拆解填入欄位，請核對後儲存！";
+            updateAvailableSharesHint();
+        };
+
+        // 📝 方案 5：戰術標籤切換器
+        window.toggleChip = function(el) {
+            el.classList.toggle('selected');
+        };
+
+        function getSelectedTagsArray() {
+            return Array.from(document.querySelectorAll('#tactic-chips-container .tactic-chip.selected')).map(el => el.innerText);
+        }
+
+        function setSelectedTagsArray(tagsArr = []) {
+            document.querySelectorAll('#tactic-chips-container .tactic-chip').forEach(el => {
+                el.classList.toggle('selected', tagsArr.includes(el.innerText));
+            });
+        }
+
+        document.getElementById('input-type').addEventListener('change', function() {
+            const type = this.value;
+            const sharesInput = document.getElementById('input-shares');
+            const priceInput = document.getElementById('input-price');
+            if (type === 'DIVIDEND') {
+                if (!sharesInput.value) sharesInput.value = 1;
+                sharesInput.placeholder = "填 1 即可 (或收息股數)";
+                priceInput.placeholder = "實收總股息金額 (若左填1)";
+            } else {
+                sharesInput.placeholder = "股數 (例: 100)";
+                priceInput.placeholder = "成交價";
+            }
+            updateAvailableSharesHint();
+        });
+
+        document.getElementById('input-symbol').addEventListener('blur', function() {
+            const sym = cleanTicker(this.value);
+            const customNameInput = document.getElementById('input-custom-name');
+            if (sym && !customNameInput.value.trim()) {
+                const knownName = getStockNameOnly(sym);
+                if (knownName) customNameInput.value = knownName;
+            }
+        });
 
         document.getElementById('switch-auth-mode').addEventListener('click', () => {
             const isLogin = document.getElementById('login-btn').classList.contains('hidden');
@@ -394,7 +749,9 @@
                 if (data.accounts) myAccounts = data.accounts;
                 if (data.marketPrices) marketPrices = data.marketPrices;
                 if (data.stockNames) cloudStockNames = data.stockNames; 
-                if (data.stockDetails) stockDetails = data.stockDetails; 
+                if (data.stockDetails) stockDetails = data.stockDetails;
+                if (data.stockTargets) stockTargets = data.stockTargets;
+                if (data.usdToHkdRate) usdToHkdRate = data.usdToHkdRate;
                 if (data.lastUpdatedTime) { 
                     lastUpdatedTime = data.lastUpdatedTime; 
                     document.getElementById('last-updated-time').innerText = `最後更新: ${lastUpdatedTime}`; 
@@ -493,91 +850,187 @@
             alert(`✅ 驗證成功！已徹底清空「${accountName}」內的 ${txnsToDelete.length} 筆紀錄。`);
         }
 
-        // 🌟 老闆請確保這裡填入的是你最新的那條 Link！
+        // --- 雙引擎防死價系統：Google Apps Script 主力 + Yahoo 自動補漏 ---
         const GOOGLE_APP_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbz4IywFBl6I9dGV5yL9svim2YBnv8tgrSjAw5zYMr2o9BpXL0vwNA7wk9VdcVO_M4Zv7w/exec";
+
+        async function fetchYahooQuote(query) {
+            let ticker = cleanTicker(query);
+            let candidates = [ticker];
+            if (ticker.endsWith('.HK')) {
+                let stripped = ticker.replace(/^0+/, '');
+                if (stripped !== '.HK' && !candidates.includes(stripped)) candidates.push(stripped);
+            }
+
+            for (let cand of candidates) {
+                const yfUrl = `https://query1.finance.yahoo.com/v8/finance/chart/${cand}?interval=1d&range=5d`;
+                const proxies = [
+                    `https://corsproxy.io/?${encodeURIComponent(yfUrl)}`,
+                    `https://api.allorigins.win/raw?url=${encodeURIComponent(yfUrl)}`
+                ];
+                for (let proxy of proxies) {
+                    try {
+                        const controller = new AbortController();
+                        const timeoutId = setTimeout(() => controller.abort(), 5500); 
+                        const response = await fetch(proxy, { signal: controller.signal });
+                        clearTimeout(timeoutId);
+                        if (!response.ok) continue; 
+                        const data = await response.json();
+                        if (data.chart && data.chart.result && data.chart.result.length > 0) {
+                            const meta = data.chart.result[0].meta;
+                            const price = meta.regularMarketPrice || 0;
+                            const prevClose = meta.chartPreviousClose || meta.previousClose || price;
+                            const change = price && prevClose ? parseFloat((price - prevClose).toFixed(3)) : 0;
+                            const changepct = prevClose > 0 ? parseFloat(((change / prevClose) * 100).toFixed(2)) : 0;
+                            return {
+                                symbol: ticker,
+                                price: price,
+                                change: change,
+                                changepct: changepct,
+                                high52: meta.fiftyTwoWeekHigh || 0,
+                                low52: meta.fiftyTwoWeekLow || 0,
+                                currency: meta.currency || (ticker.endsWith('.HK') ? 'HKD' : 'USD'),
+                                name: meta.shortName || meta.longName || ""
+                            };
+                        }
+                    } catch (error) {}
+                }
+            }
+            return null; 
+        }
 
         document.getElementById('refresh-prices-btn').addEventListener('click', async () => {
             const btn = document.getElementById('refresh-prices-btn');
-            btn.innerText = "🔄 全數據獲取中..."; btn.disabled = true;
+            btn.innerText = "🔄 Google 獲取中..."; btn.disabled = true;
             
             try {
-                const uniqueSymbols = [...new Set(transactions.map(t => cleanTicker(t.symbol)))];
+                const uniqueSymbols = [...new Set(transactions.map(t => cleanTicker(t.symbol)).filter(Boolean))];
                 if (uniqueSymbols.length === 0) {
                     alert("沒有持倉股票需要更新！"); btn.innerText = "🔄 現價"; btn.disabled = false; return;
                 }
 
-                const requestUrl = `${GOOGLE_APP_SCRIPT_URL}?symbols=${uniqueSymbols.join(',')}`;
-                const response = await fetch(requestUrl, { redirect: 'follow' }); 
-                if (!response.ok) throw new Error("無法連接 Google 智能大腦");
-                
-                const rawText = await response.text();
-                if (rawText.includes("<!DOCTYPE html>")) {
-                    alert("❌ 慘！Google 攔截咗，要求登入！請去 Apps Script 確保「誰可以存取」設定為「所有人 (Anyone)」！");
-                    btn.innerText = "🔄 現價"; btn.disabled = false; return;
+                let fullData = {};
+                try {
+                    const requestUrl = `${GOOGLE_APP_SCRIPT_URL}?symbols=${uniqueSymbols.join(',')}`;
+                    const response = await fetch(requestUrl, { redirect: 'follow' }); 
+                    if (response.ok) {
+                        const rawText = await response.text();
+                        if (!rawText.includes("<!DOCTYPE html>")) {
+                            fullData = JSON.parse(rawText);
+                        }
+                    }
+                } catch (gErr) {
+                    console.warn("Google 主引擎逾時，切換備援:", gErr);
                 }
 
-                const fullData = JSON.parse(rawText); 
-                let updatedCount = 0; let missingSymbols = [];
+                if (fullData._meta && fullData._meta.usdhkd) {
+                    usdToHkdRate = fullData._meta.usdhkd;
+                }
+
+                let googleSuccessCount = 0;
+                let fallbackQueue = [];
 
                 for (let ticker of uniqueSymbols) {
-                    if (fullData[ticker] && fullData[ticker].price > 0) {
-                        marketPrices[ticker] = fullData[ticker].price; 
-                        stockDetails[ticker] = fullData[ticker]; 
-                        updatedCount++;
-                    } else { missingSymbols.push(ticker); }
+                    const gItem = fullData[ticker];
+                    if (gItem && typeof gItem === 'object' && gItem.price > 0) {
+                        marketPrices[ticker] = gItem.price;
+                        stockDetails[ticker] = { ...(stockDetails[ticker] || {}), ...gItem, stale: false, source: 'Google' };
+                        if (gItem.name && !cloudStockNames[ticker] && !BUILTIN_STOCK_NAMES[ticker]) {
+                            cloudStockNames[ticker] = gItem.name;
+                        }
+                        googleSuccessCount++;
+                    } else {
+                        fallbackQueue.push(ticker);
+                    }
                 }
 
-                if (updatedCount > 0) {
-                    const now = new Date(); 
-                    lastUpdatedTime = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')} ${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}:${String(now.getSeconds()).padStart(2,'0')} (自動更新)`;
-                    
-                    await setDoc(doc(db, "users", currentUser.uid), { 
-                        marketPrices: marketPrices, stockDetails: stockDetails, lastUpdatedTime: lastUpdatedTime 
-                    }, { merge: true });
-                    
-                    document.getElementById('last-updated-time').innerText = `最後更新: ${lastUpdatedTime}`;
-                    renderDashboard(); 
-                    if(document.getElementById('page-strategy').style.display === 'block') renderStrategy(); // 更新埋策略版
-                    
-                    if (missingSymbols.length > 0) alert(`✅ 成功更新 ${updatedCount} 隻股票！\n⚠️ 以下股票暫時無法獲取數據：${missingSymbols.join(', ')}`);
-                    else alert(`✅ 成功從 Google Finance 獲取 ${updatedCount} 隻股票的最新報價及基本面數據！`);
-                } else { 
-                    alert(`⚠️ 獲取失敗！\n\n【照妖鏡數據睇吓係咩事】：\n${rawText.substring(0, 300)}`); 
+                let yahooSuccessCount = 0;
+                let stillMissing = [];
+                if (fallbackQueue.length > 0) {
+                    btn.innerText = `⚡ 補抓冷門股(${fallbackQueue.length})...`;
+                    const yahooPromises = fallbackQueue.map(async (ticker) => {
+                        const yData = await fetchYahooQuote(ticker);
+                        if (yData && yData.price > 0) {
+                            marketPrices[ticker] = yData.price;
+                            stockDetails[ticker] = {
+                                ...(stockDetails[ticker] || {}),
+                                price: yData.price,
+                                change: yData.change,
+                                changepct: yData.changepct,
+                                high52: yData.high52 || (stockDetails[ticker] ? stockDetails[ticker].high52 : 0),
+                                low52: yData.low52 || (stockDetails[ticker] ? stockDetails[ticker].low52 : 0),
+                                currency: yData.currency,
+                                name: yData.name || (stockDetails[ticker] ? stockDetails[ticker].name : ""),
+                                stale: false,
+                                source: 'Yahoo備援'
+                            };
+                            if (yData.name && !cloudStockNames[ticker] && !BUILTIN_STOCK_NAMES[ticker]) {
+                                cloudStockNames[ticker] = yData.name;
+                            }
+                            yahooSuccessCount++;
+                        } else {
+                            if (stockDetails[ticker]) stockDetails[ticker].stale = true;
+                            else stockDetails[ticker] = { stale: true };
+                            stillMissing.push(ticker);
+                        }
+                    });
+                    await Promise.all(yahooPromises);
                 }
+
+                const totalUpdated = googleSuccessCount + yahooSuccessCount;
+                const now = new Date(); 
+                lastUpdatedTime = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')} ${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}:${String(now.getSeconds()).padStart(2,'0')} (USD:${usdToHkdRate})`;
+                
+                await setDoc(doc(db, "users", currentUser.uid), { 
+                    marketPrices: marketPrices,
+                    stockDetails: stockDetails,
+                    stockNames: cloudStockNames,
+                    usdToHkdRate: usdToHkdRate,
+                    lastUpdatedTime: lastUpdatedTime 
+                }, { merge: true });
+                
+                document.getElementById('last-updated-time').innerText = `最後更新: ${lastUpdatedTime}`;
+                renderDashboard(); 
+                if (!document.getElementById('page-strategy').classList.contains('hidden')) renderStrategy();
+                
+                let msg = `✅ 更新完成！成功更新 ${totalUpdated} 隻股票 (Google: ${googleSuccessCount} / Yahoo補漏: ${yahooSuccessCount})。`;
+                if (stillMissing.length > 0) {
+                    msg += `\n\n⚠️ 以下代號暫無公開報價（已保留舊價，可點選卡片用 🐮富途 查看並手動鎖定現價）：\n${stillMissing.join(', ')}`;
+                }
+                alert(msg);
+
             } catch (error) { alert("❌ 更新失敗：" + error.message); }
             btn.innerText = "🔄 現價"; btn.disabled = false;
         });
 
-        async function fetchYahooQuote(query) {
-            let ticker = cleanTicker(query);
-            const yfUrl = `https://query1.finance.yahoo.com/v8/finance/chart/${ticker}`;
-            const proxies = [`https://api.allorigins.win/raw?url=${encodeURIComponent(yfUrl)}`, `https://corsproxy.io/?${encodeURIComponent(yfUrl)}`];
-            for (let proxy of proxies) {
-                try {
-                    const controller = new AbortController(); const timeoutId = setTimeout(() => controller.abort(), 6000); 
-                    const response = await fetch(proxy, { signal: controller.signal }); clearTimeout(timeoutId);
-                    if (!response.ok) continue; 
-                    const data = await response.json();
-                    if (data.chart && data.chart.result && data.chart.result.length > 0) {
-                        return { price: data.chart.result[0].meta.regularMarketPrice, name: ticker, symbol: ticker };
-                    }
-                } catch (error) {}
-            } return null; 
-        }
-
         document.getElementById('fetch-price-btn').addEventListener('click', async () => {
             const btn = document.getElementById('fetch-price-btn');
-            const symbolInput = document.getElementById('input-symbol'); const nameDisplay = document.getElementById('validated-name'); const priceInput = document.getElementById('input-current-market-price');
+            const symbolInput = document.getElementById('input-symbol');
+            const customNameInput = document.getElementById('input-custom-name');
+            const nameDisplay = document.getElementById('validated-name');
+            const priceInput = document.getElementById('input-current-market-price');
             let query = symbolInput.value.trim(); if(!query) return;
-            btn.innerText = "連線中..."; nameDisplay.style.color = "#aaa"; nameDisplay.innerText = "正在輔助查價...";
+            
+            let cleanSym = cleanTicker(query);
+            symbolInput.value = cleanSym;
+            btn.innerText = "連線中..."; nameDisplay.style.color = "#aaa"; nameDisplay.innerText = "正在查詢報價與名稱...";
+            
             try {
-                const stockData = await fetchYahooQuote(query);
-                if (stockData) {
-                    symbolInput.value = getDisplayName(stockData.symbol); priceInput.value = stockData.price;
-                    nameDisplay.style.color = "#00E676"; nameDisplay.innerText = "✅ 成功獲取最新現價"; updateAvailableSharesHint(); 
-                } else { nameDisplay.style.color = "#FF1744"; nameDisplay.innerText = "❌ 找不到代號或被阻擋"; }
-            } catch (error) { nameDisplay.style.color = "#FF1744"; nameDisplay.innerText = "❌ 網絡錯誤"; }
-            btn.innerText = "🔍 輔助查價";
+                const stockData = await fetchYahooQuote(cleanSym);
+                const knownCn = BUILTIN_STOCK_NAMES[cleanSym] || cloudStockNames[cleanSym] || (stockData ? stockData.name : "");
+                if (knownCn && !customNameInput.value.trim()) customNameInput.value = knownCn;
+
+                if (stockData && stockData.price > 0) {
+                    priceInput.value = stockData.price;
+                    if (!document.getElementById('input-price').value) document.getElementById('input-price').value = stockData.price;
+                    nameDisplay.style.color = "#00E676";
+                    nameDisplay.innerText = `✅ 現價 $${stockData.price} (${stockData.currency})`;
+                } else {
+                    nameDisplay.style.color = "#FFD700";
+                    nameDisplay.innerText = knownCn ? `⚠️ 已帶出名稱「${knownCn}」，請手動填價格` : "⚠️ 無公開報價 (如場外/輪證)，可直接手動填寫";
+                }
+                updateAvailableSharesHint();
+            } catch (error) { nameDisplay.style.color = "#FF1744"; nameDisplay.innerText = "❌ 網絡錯誤，請手動輸入"; }
+            btn.innerText = "🔍 查價及名稱";
         });
 
         function updateAvailableSharesHint() {
@@ -603,23 +1056,34 @@
             snapshot.forEach(doc => transactions.push({ id: doc.id, ...doc.data() }));
             transactions.sort((a, b) => new Date(a.date) - new Date(b.date)); 
             renderDashboard();
-            if(document.getElementById('page-strategy').style.display === 'block') renderStrategy();
+            if (!document.getElementById('page-strategy').classList.contains('hidden')) renderStrategy();
         }
 
         document.getElementById('btn-save').addEventListener('click', async () => {
             if (!currentUser) return;
             const btn = document.getElementById('btn-save'); btn.innerText = "上傳中..."; btn.disabled = true;
-            const rawSymbolInput = document.getElementById('input-symbol').value.trim();
-            const cleanSymbolForDB = cleanTicker(rawSymbolInput); 
+            const cleanSymbolForDB = cleanTicker(document.getElementById('input-symbol').value.trim());
+            const customName = document.getElementById('input-custom-name').value.trim();
             const currentMarketPrice = parseFloat(document.getElementById('input-current-market-price').value);
             const txnDate = document.getElementById('input-date').value;
             
             const newTxn = {
-                type: document.getElementById('input-type').value, date: txnDate, account: document.getElementById('input-account').value,
-                symbol: cleanSymbolForDB, shares: parseFloat(document.getElementById('input-shares').value), price: parseFloat(document.getElementById('input-price').value), fee: parseFloat(document.getElementById('input-fee').value) || 0, timestamp: new Date(txnDate).getTime() 
+                type: document.getElementById('input-type').value,
+                date: txnDate,
+                account: document.getElementById('input-account').value,
+                symbol: cleanSymbolForDB,
+                shares: parseFloat(document.getElementById('input-shares').value),
+                price: parseFloat(document.getElementById('input-price').value),
+                fee: parseFloat(document.getElementById('input-fee').value) || 0,
+                tags: getSelectedTagsArray(),
+                note: document.getElementById('input-note').value.trim(),
+                timestamp: new Date(txnDate).getTime() 
             };
             
-            if(!newTxn.symbol || isNaN(newTxn.shares) || isNaN(newTxn.price) || !newTxn.date) { alert("請填寫完整日期、股數及成交價！"); btn.innerText = editingTxnId ? "儲存修改" : "記錄交易"; btn.disabled = false; return; }
+            if(!newTxn.symbol || isNaN(newTxn.shares) || isNaN(newTxn.price) || !newTxn.date) {
+                alert("請填寫完整代號、日期、股數及金額！");
+                btn.innerText = editingTxnId ? "儲存修改" : "記錄交易"; btn.disabled = false; return;
+            }
             
             try {
                 if (editingTxnId) {
@@ -629,8 +1093,27 @@
                     const docRef = await addDoc(collection(db, "users", currentUser.uid, "transactions"), newTxn); transactions.push({ id: docRef.id, ...newTxn });
                 }
                 transactions.sort((a, b) => new Date(a.date) - new Date(b.date));
-                if (!isNaN(currentMarketPrice)) { marketPrices[cleanSymbolForDB] = currentMarketPrice; await setDoc(doc(db, "users", currentUser.uid), { marketPrices: marketPrices }, { merge: true }); }
-                renderDashboard(); document.getElementById('add-modal').style.display = 'none'; document.getElementById('validated-name').innerText = ''; editingTxnId = null; 
+                
+                let userUpdates = {};
+                if (!isNaN(currentMarketPrice) && currentMarketPrice > 0) {
+                    marketPrices[cleanSymbolForDB] = currentMarketPrice;
+                    if (stockDetails[cleanSymbolForDB]) stockDetails[cleanSymbolForDB].stale = false;
+                    userUpdates.marketPrices = marketPrices;
+                    userUpdates.stockDetails = stockDetails;
+                }
+                if (customName) {
+                    cloudStockNames[cleanSymbolForDB] = customName;
+                    userUpdates.stockNames = cloudStockNames;
+                }
+                if (Object.keys(userUpdates).length > 0) {
+                    await setDoc(doc(db, "users", currentUser.uid), userUpdates, { merge: true });
+                }
+
+                renderDashboard();
+                if (!document.getElementById('page-strategy').classList.contains('hidden')) renderStrategy();
+                document.getElementById('add-modal').style.display = 'none';
+                document.getElementById('validated-name').innerText = '';
+                editingTxnId = null; 
             } catch (error) { alert("記錄失敗：" + error.message); }
             btn.disabled = false;
         });
@@ -638,23 +1121,38 @@
         function calculateHoldings() {
             let holdingsMap = {};
             transactions.forEach(t => {
-                let cleanSym = cleanTicker(t.symbol); let key = t.account + '_' + cleanSym;
-                if (!holdingsMap[key]) holdingsMap[key] = { account: t.account, symbol: cleanSym, shares: 0, totalCost: 0, realizedPL: 0, latestDate: 0 };
+                let cleanSym = cleanTicker(t.symbol);
+                let key = t.account + '_' + cleanSym;
+                if (!holdingsMap[key]) {
+                    holdingsMap[key] = { account: t.account, symbol: cleanSym, shares: 0, totalCost: 0, realizedPL: 0, totalDiv: 0, latestDate: 0 };
+                }
                 let h = holdingsMap[key];
                 if (t.timestamp > h.latestDate) h.latestDate = t.timestamp;
-                if (t.type === 'BUY') { h.shares += t.shares; h.totalCost += (t.shares * t.price) + t.fee; } 
-                else if (t.type === 'SELL') {
+                
+                if (t.type === 'BUY') {
+                    h.shares += t.shares;
+                    h.totalCost += (t.shares * t.price) + (t.fee || 0);
+                } else if (t.type === 'SELL') {
                     if (h.shares > 0) {
-                        let avgCost = h.totalCost / h.shares; let costOfSold = avgCost * t.shares; let tradePL = (t.shares * t.price) - t.fee - costOfSold;
-                        h.realizedPL += tradePL; h.shares -= t.shares; h.totalCost -= costOfSold;
-                        if (h.shares <= 0) { h.shares = 0; h.totalCost = 0; } 
+                        let avgCost = h.totalCost / h.shares;
+                        let costOfSold = avgCost * t.shares;
+                        let tradePL = (t.shares * t.price) - (t.fee || 0) - costOfSold;
+                        h.realizedPL += tradePL;
+                        h.shares -= t.shares;
+                        h.totalCost -= costOfSold;
+                        if (h.shares <= 0.00001) { h.shares = 0; h.totalCost = 0; } 
                     }
+                } else if (t.type === 'DIVIDEND') {
+                    let divNet = (t.shares * t.price) - (t.fee || 0);
+                    h.totalDiv += divNet;
                 }
-            }); return Object.values(holdingsMap);
+            });
+            return Object.values(holdingsMap);
         }
 
         function updatePortfolioChart(activeHoldings) {
-            const chartSection = document.getElementById('chart-section'); const ctx = document.getElementById('portfolioChart').getContext('2d');
+            const chartSection = document.getElementById('chart-section');
+            const ctx = document.getElementById('portfolioChart').getContext('2d');
             if (isHidden || activeHoldings.length === 0) { chartSection.style.display = 'none'; return; }
             chartSection.style.display = 'block';
             
@@ -662,16 +1160,35 @@
             const bgColors = ['#007AFF', '#00E676', '#FFD700', '#FF1744', '#9966FF', '#4DA8DA', '#FF9F40', '#8A2BE2', '#DC143C', '#00CED1', '#FF69B4', '#32CD32', '#FFA500', '#6A5ACD', '#20B2AA', '#FF4500', '#DDA0DD', '#00FA9A'];
             let aggregatedHoldings = {};
             activeHoldings.forEach(stock => {
-                let currentPrice = marketPrices[stock.symbol] || (stock.totalCost / stock.shares); 
-                let currentVal = stock.shares * currentPrice; 
+                let fx = getFxRate(stock.symbol);
+                let currentPrice = (marketPrices[stock.symbol] > 0) ? marketPrices[stock.symbol] : (stock.totalCost / stock.shares); 
+                let currentValHKD = stock.shares * currentPrice * fx; 
                 let niceName = getDisplayName(stock.symbol);
-                if (aggregatedHoldings[niceName]) aggregatedHoldings[niceName] += currentVal; else aggregatedHoldings[niceName] = currentVal;
+                aggregatedHoldings[niceName] = (aggregatedHoldings[niceName] || 0) + currentValHKD;
             });
-            for (const [sym, val] of Object.entries(aggregatedHoldings)) { labels.push(sym); dataValues.push(val.toFixed(2)); }
+            const sortedEntries = Object.entries(aggregatedHoldings).sort((a, b) => b[1] - a[1]);
+            for (const [sym, val] of sortedEntries) { labels.push(sym); dataValues.push(parseFloat(val.toFixed(2))); }
             if (portfolioChart) portfolioChart.destroy();
             portfolioChart = new Chart(ctx, {
-                type: 'doughnut', data: { labels: labels, datasets: [{ data: dataValues, backgroundColor: bgColors.slice(0, labels.length), borderWidth: 0, hoverOffset: 10 }] },
-                options: { responsive: true, plugins: { legend: { position: 'bottom', labels: { color: '#ccc', padding: 15, font: { size: 11, family: 'sans-serif'} } }, tooltip: { backgroundColor: 'rgba(0,0,0,0.8)', titleFont: { size: 13 }, bodyFont: { size: 14, weight: 'bold' }, padding: 10, callbacks: { label: function(context) { let label = context.label || ''; if (label) { label += ': '; } if (context.parsed !== null) { label += new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(context.parsed).replace('USD', '$'); } return label; } } } }, cutout: '70%', animation: { animateScale: true, animateRotate: true } }
+                type: 'doughnut',
+                data: { labels: labels, datasets: [{ data: dataValues, backgroundColor: bgColors.slice(0, labels.length), borderWidth: 0, hoverOffset: 8 }] },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: { position: 'bottom', labels: { color: '#ccc', padding: 12, font: { size: 11 } } },
+                        tooltip: {
+                            backgroundColor: 'rgba(0,0,0,0.85)',
+                            callbacks: {
+                                label: function(context) {
+                                    let total = context.dataset.data.reduce((s, v) => s + v, 0);
+                                    let pct = total > 0 ? ((context.parsed / total) * 100).toFixed(1) : 0;
+                                    return ` HK$${context.parsed.toLocaleString('en-US', {minimumFractionDigits:2})} (${pct}%)`;
+                                }
+                            }
+                        }
+                    },
+                    cutout: '68%'
+                }
             });
         }
 
@@ -682,243 +1199,630 @@
             let holdings = calculateHoldings(); 
             const filtered = currentTab === '全部' ? holdings : holdings.filter(h => h.account === currentTab);
             let activeHoldings = filtered.filter(h => h.shares > 0); 
-            let closedHoldings = filtered.filter(h => h.shares === 0);
-            let totalVal = 0, totalCost = 0, dailyPLVal = 0;
+            let closedHoldings = filtered.filter(h => h.shares === 0 && (h.realizedPL !== 0 || h.totalDiv !== 0));
+
+            let portfolioTotalHKD = 0;
+            let portfolioCostHKD = 0;
+            let dailyPLValHKD = 0;
+            let totalRealizedAndDivHKD = 0;
+
+            filtered.forEach(h => {
+                let fx = getFxRate(h.symbol);
+                totalRealizedAndDivHKD += (h.realizedPL + h.totalDiv) * fx;
+            });
+
+            activeHoldings.forEach(s => {
+                let fx = getFxRate(s.symbol);
+                let avgCost = s.totalCost / s.shares;
+                let curPrice = (marketPrices[s.symbol] > 0) ? marketPrices[s.symbol] : avgCost;
+                portfolioTotalHKD += s.shares * curPrice * fx;
+                portfolioCostHKD += s.totalCost * fx;
+                let details = stockDetails[s.symbol] || {};
+                dailyPLValHKD += s.shares * (details.change || 0) * fx;
+            });
 
             const sortMode = document.getElementById('sort-holdings').value;
+            const getW52Pos = (sym, curP) => {
+                let d = stockDetails[sym] || {};
+                if (d.high52 && d.low52 && d.high52 > d.low52) return ((curP - d.low52) / (d.high52 - d.low52)) * 100;
+                return 999;
+            };
+
             const sortFunc = (a, b) => {
-                let aPrice = marketPrices[a.symbol] || (a.totalCost / a.shares) || 0;
-                let bPrice = marketPrices[b.symbol] || (b.totalCost / b.shares) || 0;
-                let aPL = (a.shares * aPrice - a.totalCost) + a.realizedPL;
-                let bPL = (b.shares * bPrice - b.totalCost) + b.realizedPL;
-                if (sortMode === 'pl-desc') return bPL - aPL; if (sortMode === 'pl-asc') return aPL - bPL;  
+                let aFx = getFxRate(a.symbol), bFx = getFxRate(b.symbol);
+                let aPrice = (marketPrices[a.symbol] > 0) ? marketPrices[a.symbol] : ((a.shares > 0 ? a.totalCost / a.shares : 0));
+                let bPrice = (marketPrices[b.symbol] > 0) ? marketPrices[b.symbol] : ((b.shares > 0 ? b.totalCost / b.shares : 0));
+                let aVal = a.shares * aPrice * aFx;
+                let bVal = b.shares * bPrice * bFx;
+                let aPL = ((a.shares * aPrice - a.totalCost) + a.realizedPL + a.totalDiv) * aFx;
+                let bPL = ((b.shares * bPrice - b.totalCost) + b.realizedPL + b.totalDiv) * bFx;
+                
+                if (sortMode === 'val-desc') return bVal - aVal;
+                if (sortMode === 'pl-desc') return bPL - aPL;
+                if (sortMode === 'pl-asc') return aPL - bPL;
+                if (sortMode === 'w52-low') return getW52Pos(a.symbol, aPrice) - getW52Pos(b.symbol, bPrice);
                 if (sortMode === 'name') return a.symbol.localeCompare(b.symbol); 
                 return (b.latestDate || 0) - (a.latestDate || 0); 
             };
 
-            activeHoldings.sort(sortFunc); closedHoldings.sort(sortFunc); updatePortfolioChart(activeHoldings);
+            activeHoldings.sort(sortFunc);
+            closedHoldings.sort(sortFunc);
+            updatePortfolioChart(activeHoldings);
 
-            if(activeHoldings.length === 0) { list.innerHTML += `<p style="text-align:center;color:#888;margin-bottom:20px;">無現有持倉</p>`; } 
-            else {
+            if (activeHoldings.length === 0) {
+                list.innerHTML += `<p style="text-align:center;color:#888;margin:25px 0;">無現有持倉</p>`;
+            } else {
                 activeHoldings.forEach((stock) => {
+                    let fx = getFxRate(stock.symbol);
+                    let isUSD = isUSDStock(stock.symbol);
+                    let curPrefix = isUSD ? 'US$' : '$';
                     let avgCost = stock.totalCost / stock.shares;
-                    let currentPrice = marketPrices[stock.symbol] || avgCost; 
-                    let currentVal = stock.shares * currentPrice; 
-                    let pl = currentVal - stock.totalCost; 
-                    let realizedPL = stock.realizedPL || 0;
-                    let plPct = stock.totalCost > 0 ? (pl / stock.totalCost * 100) : 0;
+                    let hasLivePrice = marketPrices[stock.symbol] > 0;
+                    let currentPrice = hasLivePrice ? marketPrices[stock.symbol] : avgCost;
+                    let currentVal = stock.shares * currentPrice;
+                    let unrealizedPL = currentVal - stock.totalCost;
+                    let unrealizedPct = stock.totalCost > 0 ? (unrealizedPL / stock.totalCost * 100) : 0;
+                    let totalStockBenefit = unrealizedPL + stock.realizedPL + stock.totalDiv;
+                    let weightPct = portfolioTotalHKD > 0 ? ((currentVal * fx / portfolioTotalHKD) * 100).toFixed(1) : '0.0';
 
-                    totalVal += currentVal; totalCost += stock.totalCost;
-                    
+                    let cnName = getStockNameOnly(stock.symbol);
                     let details = stockDetails[stock.symbol] || {};
-                    let dailyChange = details.change || 0;
-                    dailyPLVal += stock.shares * dailyChange;
+                    let futuUrl = getFutuUrl(stock.symbol);
+
+                    // 🎯 方案 1：目標價 / 止蝕價判斷
+                    let tgt = stockTargets[stock.symbol] || {};
+                    let cardAlertClass = "";
+                    let targetTagsHtml = "";
+                    if (tgt.tp > 0) {
+                        if (currentPrice >= tgt.tp) {
+                            cardAlertClass = "alert-hit-tp";
+                            targetTagsHtml += `<div class="tag tag-tp-hit">🎯 已到目標價 ${curPrefix}${tgt.tp}！</div>`;
+                        } else {
+                            let distTp = (((tgt.tp - currentPrice) / currentPrice) * 100).toFixed(1);
+                            targetTagsHtml += `<div class="tag" style="background:rgba(0,230,118,0.08); color:#80e5ab; border:1px dashed rgba(0,230,118,0.4);">🎯目標 ${curPrefix}${tgt.tp} (差+${distTp}%)</div>`;
+                        }
+                    }
+                    if (tgt.sl > 0) {
+                        if (currentPrice <= tgt.sl) {
+                            cardAlertClass = "alert-hit-sl";
+                            targetTagsHtml += `<div class="tag tag-sl-hit">🛡️ 跌穿止蝕價 ${curPrefix}${tgt.sl}！</div>`;
+                        } else {
+                            let distSl = (((currentPrice - tgt.sl) / currentPrice) * 100).toFixed(1);
+                            targetTagsHtml += `<div class="tag" style="background:rgba(255,23,68,0.08); color:#ff8a9d; border:1px dashed rgba(255,23,68,0.4);">🛡️止蝕 ${curPrefix}${tgt.sl} (緩衝-${distSl}%)</div>`;
+                        }
+                    }
 
                     let todayChangePct = details.changepct;
                     let todayTagHtml = "";
-                    if (todayChangePct !== undefined && !isNaN(todayChangePct)) {
+                    if (todayChangePct !== undefined && !isNaN(todayChangePct) && hasLivePrice) {
                         let color = todayChangePct >= 0 ? '#00E676' : '#FF1744';
                         let sign = todayChangePct > 0 ? '+' : '';
-                        let arrow = todayChangePct > 0 ? '🟢' : (todayChangePct < 0 ? '🔴' : '⚪');
-                        todayTagHtml = `<div class="tag" style="border: 1px solid ${color}; color: ${color};">今日: ${sign}${todayChangePct.toFixed(2)}% ${arrow}</div>`;
+                        todayTagHtml = `<div class="tag" style="border: 1px solid ${color}; color: ${color};">今日 ${sign}${Number(todayChangePct).toFixed(2)}%</div>`;
                     }
 
-                    let tagsHtml = pl >= 0 ? '<div class="tag tag-green">持倉盈</div>' : '<div class="tag tag-red">持倉虧</div>';
-                    if (realizedPL !== 0) tagsHtml += `<div class="tag" style="background:#444; color:#ccc;">已實現: ${realizedPL>0?'+':''}${realizedPL.toFixed(2)}</div>`;
-                    tagsHtml += todayTagHtml;
+                    let statusTags = unrealizedPL >= 0 ? '<div class="tag tag-green">帳面盈</div>' : '<div class="tag tag-red">帳面虧</div>';
+                    statusTags += todayTagHtml + targetTagsHtml;
+                    if (!hasLivePrice || details.stale) {
+                        statusTags += `<div class="tag tag-warn">⚠️ 成本價/手動</div>`;
+                    } else if (details.source === 'Yahoo備援') {
+                        statusTags += `<div class="tag" style="background:#2a3b4c; color:#8ecae6;">⚡備援報價</div>`;
+                    }
+                    if (stock.totalDiv > 0) {
+                        statusTags += `<div class="tag" style="background:rgba(255,215,0,0.15); color:#FFD700; border:1px solid rgba(255,215,0,0.4);">💰收息 ${curPrefix}${stock.totalDiv.toLocaleString('en-US',{maximumFractionDigits:1})}</div>`;
+                    }
 
-                    let profPanelHtml = `
-                        <div class="prof-panel">
-                            市值: <span class="val">${formatMarketCap(details.marketcap)}</span> | 
-                            P/E: <span class="val">${details.pe || '-'}</span> (${getPEAdvice(details.pe)})<br>
-                            52週: <span class="val">$${details.low52 || '-'} - $${details.high52 || '-'}</span> | 
-                            貨幣: <span class="val">${details.currency || '-'}</span>
-                        </div>
-                    `;
+                    // 52 週進度條
+                    let w52Html = "";
+                    let high52 = Number(details.high52) || 0;
+                    let low52 = Number(details.low52) || 0;
+                    if (high52 > 0 && low52 > 0 && high52 > low52) {
+                        let posPct = Math.max(0, Math.min(100, ((currentPrice - low52) / (high52 - low52)) * 100));
+                        let fromLowPct = ((currentPrice - low52) / low52) * 100;
+                        let fromHighPct = ((currentPrice - high52) / high52) * 100;
+                        let barColor = posPct < 30 ? '#00E676' : (posPct > 70 ? '#FF1744' : '#FFD700');
+                        let zoneLabel = posPct < 30 ? '⚡近52W底' : (posPct > 70 ? '🔥近52W頂' : '⚖️中軸區間');
 
-                    let plClass = pl >= 0 ? 'profit' : 'loss';
-                    let plSign = pl >= 0 ? '+' : '';
-                    let plBgColor = pl >= 0 ? 'rgba(0, 230, 118, 0.15)' : 'rgba(255, 23, 68, 0.15)';
+                        w52Html = `
+                        <div class="w52-box">
+                            <div class="w52-labels">
+                                <span>52W低: ${curPrefix}${low52}</span>
+                                <span style="color:${barColor}; font-weight:bold;">${zoneLabel} (${posPct.toFixed(0)}%)</span>
+                                <span>52W高: ${curPrefix}${high52}</span>
+                            </div>
+                            <div class="w52-bar-bg">
+                                <div class="w52-bar-fill" style="width:${posPct}%; background:${barColor};"></div>
+                            </div>
+                            <div class="w52-deltas">
+                                <span>較52W低: <b class="profit">+${fromLowPct.toFixed(1)}%</b></span>
+                                <span>較52W高: <b class="loss">${fromHighPct.toFixed(1)}%</b></span>
+                            </div>
+                        </div>`;
+                    } else {
+                        w52Html = `<div class="w52-box" style="padding:6px 10px; color:#777; font-size:0.7rem;">📊 52週區間: 暫無高低位數據 (可點右側 🐮富途 即時睇盤)</div>`;
+                    }
+
+                    let plClass = unrealizedPL >= 0 ? 'profit' : 'loss';
+                    let plSign = unrealizedPL >= 0 ? '+' : '';
+                    let totalBenefitClass = totalStockBenefit >= 0 ? 'profit' : 'loss';
+
+                    let dispCost = isHidden ? '****' : `${curPrefix}${stock.totalCost.toLocaleString('en-US', {minimumFractionDigits:2, maximumFractionDigits:2})}`;
+                    let dispMktVal = isHidden ? '****' : `${curPrefix}${currentVal.toLocaleString('en-US', {minimumFractionDigits:2, maximumFractionDigits:2})}`;
+                    let dispUnrealized = isHidden ? '****' : `${plSign}${curPrefix}${Math.abs(unrealizedPL).toLocaleString('en-US', {minimumFractionDigits:2, maximumFractionDigits:2})} (${plSign}${unrealizedPct.toFixed(2)}%)`;
+                    let dispTotalBenefit = isHidden ? '****' : `${totalStockBenefit >= 0 ? '+' : '-'}${curPrefix}${Math.abs(totalStockBenefit).toLocaleString('en-US', {minimumFractionDigits:2, maximumFractionDigits:2})}`;
 
                     list.innerHTML += `
-                        <div class="list-row" onclick="openStockHistory('${stock.account}', '${stock.symbol}')">
-                            <div class="row-info">
-                                <h4>${stock.symbol} <span style="font-size:0.7rem; color:#888;">(${stock.account})</span></h4>
-                                <p style="margin-top: 4px; line-height: 1.4;">
-                                    均價: $${avgCost.toFixed(2)} | ${stock.shares}股<br>
-                                    <span style="color: #ddd;">總成本: $${stock.totalCost.toLocaleString('en-US', {minimumFractionDigits:2, maximumFractionDigits:2})}</span>
-                                </p>
-                                <div class="tags">${tagsHtml}</div>
-                                ${profPanelHtml}
+                        <div class="stock-card ${cardAlertClass}" onclick="openStockHistory('${stock.account}', '${stock.symbol}')">
+                            <div class="card-top">
+                                <div class="stock-title-group">
+                                    <h4>
+                                        <span>${stock.symbol}</span>
+                                        <span class="cn-name-badge">${cnName || '<span style="color:#777;font-size:0.8rem;font-weight:normal;">(點擊設中文名)</span>'}</span>
+                                        <span class="acc-badge">${stock.account}</span>
+                                    </h4>
+                                    <div class="stock-sub-meta">
+                                        持倉: <b>${stock.shares.toLocaleString()}</b> 股 ｜ 均價: ${curPrefix}${avgCost.toFixed(3)} ${isUSD ? `<span style="color:#FFD700;">(USD)</span>` : ''}
+                                    </div>
+                                </div>
+                                <div class="price-group">
+                                    <div class="cur-price">${curPrefix}${currentPrice.toFixed(2)}</div>
+                                    <!-- 🐮 富途牛牛一鍵直通鍵 (阻止冒泡避免誤觸彈窗) -->
+                                    <a href="${futuUrl}" target="_blank" rel="noopener" class="futu-link-btn" onclick="event.stopPropagation();" title="打開富途牛牛睇即時盤口">🐮 富途睇價 ↗</a>
+                                </div>
                             </div>
-                            <div class="row-right" style="display: flex; flex-direction: column; align-items: flex-end;">
-                                <h4 style="margin-bottom: 5px;">$${currentPrice.toFixed(2)}</h4>
-                                <div class="${plClass}" style="font-size: 0.95rem; font-weight: bold;">
-                                    ${plSign}$${Math.abs(pl).toLocaleString('en-US', {minimumFractionDigits:2, maximumFractionDigits:2})}
+
+                            <div class="metrics-grid">
+                                <div class="metric-cell">
+                                    <span class="metric-lbl">持倉總成本</span>
+                                    <span class="metric-num">${dispCost}</span>
                                 </div>
-                                <div class="${plClass}" style="font-size: 0.75rem; font-weight: bold; margin-top: 3px; padding: 2px 6px; border-radius: 4px; background: ${plBgColor};">
-                                    ${plSign}${Math.abs(plPct).toFixed(2)}%
+                                <div class="metric-cell right">
+                                    <span class="metric-lbl">現價總值 (市值) <span class="weight-pill">佔倉 ${weightPct}%</span></span>
+                                    <span class="metric-num" style="color:#fff;">${dispMktVal}</span>
                                 </div>
+                                <div class="metric-cell">
+                                    <span class="metric-lbl">帳面盈虧 (現值 vs 成本)</span>
+                                    <span class="metric-num ${plClass}">${dispUnrealized}</span>
+                                </div>
+                                <div class="metric-cell right">
+                                    <span class="metric-lbl">連息及已實現總回報</span>
+                                    <span class="metric-num ${totalBenefitClass}">${dispTotalBenefit}</span>
+                                </div>
+                            </div>
+
+                            ${w52Html}
+                            <div class="tags">${statusTags}</div>
+
+                            <div class="prof-panel">
+                                <span>公司市值: <span class="val">${formatMarketCap(details.marketcap)}</span></span>
+                                <span>P/E: <span class="val">${details.pe || '-'}</span> (${getPEAdvice(details.pe)})</span>
+                                <span style="color:#4DA8DA;">🧮 點擊溝貨沙盤</span>
                             </div>
                         </div>`;
                 });
             }
 
             if (closedHoldings.length > 0) {
-                list.innerHTML += `<div class="section-title" style="margin-top:20px; color:#888; border-top:1px solid #333; padding-top:15px;">已平倉紀錄 (已實現盈虧)</div>`;
+                list.innerHTML += `<div class="section-title" style="margin:22px 0 12px 0; color:#888; border-top:1px solid #333; padding-top:15px;">已平倉紀錄 (已實現盈虧 + 股息)</div>`;
                 closedHoldings.forEach(stock => {
-                    let plClass = stock.realizedPL >= 0 ? 'profit' : 'loss'; let plSign = stock.realizedPL >= 0 ? '+' : '';
+                    let netClosed = stock.realizedPL + stock.totalDiv;
+                    let plClass = netClosed >= 0 ? 'profit' : 'loss';
+                    let plSign = netClosed >= 0 ? '+' : '-';
+                    let cnName = getStockNameOnly(stock.symbol);
+                    let futuUrl = getFutuUrl(stock.symbol);
                     list.innerHTML += `
-                        <div class="list-row" onclick="openStockHistory('${stock.account}', '${stock.symbol}')" style="opacity:0.6;">
-                            <div class="row-info">
-                                <h4>${stock.symbol} <span style="font-size:0.7rem;">(${stock.account})</span></h4>
-                                <p>0 股 (已清倉)</p>
-                                <div class="tags"><div class="tag" style="background:#555; color:#fff;">歷史紀錄</div></div>
+                        <div class="stock-card" onclick="openStockHistory('${stock.account}', '${stock.symbol}')" style="opacity:0.72; padding:12px 15px;">
+                            <div style="display:flex; justify-content:space-between; align-items:center;">
+                                <div>
+                                    <h4 style="margin:0; font-size:0.98rem;">${stock.symbol} <span class="cn-name-badge" style="font-size:0.9rem;">${cnName}</span> <span class="acc-badge">${stock.account}</span></h4>
+                                    <p style="margin:4px 0 0 0; font-size:0.75rem; color:#999;">0 股 (已清倉) ${stock.totalDiv > 0 ? `｜ 曾收息 $${stock.totalDiv.toFixed(1)}` : ''}</p>
+                                </div>
+                                <div style="text-align:right; display:flex; flex-direction:column; align-items:flex-end; gap:4px;">
+                                    <div class="${plClass}" style="font-weight:bold; font-size:0.95rem;">${isHidden ? '****' : `${plSign}$${Math.abs(netClosed).toLocaleString('en-US', {minimumFractionDigits:2, maximumFractionDigits:2})}`}</div>
+                                    <a href="${futuUrl}" target="_blank" rel="noopener" class="futu-link-btn" onclick="event.stopPropagation();" style="font-size:0.68rem; padding:2px 7px;">🐮 富途</a>
+                                </div>
                             </div>
-                            <div class="row-right"><h4 style="font-size:0.9rem; color:#aaa;">已實現盈虧</h4><p class="${plClass}">${plSign}$${stock.realizedPL.toFixed(2)}</p></div>
                         </div>`;
                 });
             }
 
-            let totalPL = totalVal - totalCost;
-            let totalReturnPct = totalCost > 0 ? (totalPL / totalCost * 100).toFixed(2) : '0.00';
+            let unrealizedTotalHKD = portfolioTotalHKD - portfolioCostHKD;
+            let unrealizedReturnPct = portfolioCostHKD > 0 ? (unrealizedTotalHKD / portfolioCostHKD * 100).toFixed(2) : '0.00';
+            let allInPL = unrealizedTotalHKD + totalRealizedAndDivHKD;
 
             if (!isHidden) {
-                document.getElementById('total-asset').innerText = '$' + totalVal.toLocaleString('en-US', {minimumFractionDigits:2, maximumFractionDigits:2});
-                document.getElementById('total-cost').innerText = '$' + totalCost.toLocaleString('en-US', {minimumFractionDigits:2, maximumFractionDigits:2});
+                document.getElementById('total-asset').innerText = '$' + portfolioTotalHKD.toLocaleString('en-US', {minimumFractionDigits:2, maximumFractionDigits:2});
+                document.getElementById('total-cost').innerText = '$' + portfolioCostHKD.toLocaleString('en-US', {minimumFractionDigits:2, maximumFractionDigits:2});
                 
                 let returnEl = document.getElementById('total-return');
-                returnEl.innerText = `${totalPL >= 0 ? '+' : ''}$${Math.abs(totalPL).toLocaleString('en-US', {minimumFractionDigits:2, maximumFractionDigits:2})} (${totalPL >= 0 ? '+' : ''}${totalReturnPct}%)`;
-                returnEl.className = `summary-val ${totalPL >= 0 ? 'profit' : 'loss'}`;
+                returnEl.innerText = `${unrealizedTotalHKD >= 0 ? '+' : '-'}$${Math.abs(unrealizedTotalHKD).toLocaleString('en-US', {minimumFractionDigits:2, maximumFractionDigits:2})} (${unrealizedTotalHKD >= 0 ? '+' : ''}${unrealizedReturnPct}%)`;
+                returnEl.className = `summary-val ${unrealizedTotalHKD >= 0 ? 'profit' : 'loss'}`;
+
+                document.getElementById('total-div-banner').innerText = `💰 已實現及累積股息: ${totalRealizedAndDivHKD >= 0 ? '+' : '-'}$${Math.abs(totalRealizedAndDivHKD).toLocaleString('en-US', {minimumFractionDigits:2, maximumFractionDigits:2})} ｜ 連息總淨利: ${allInPL >= 0 ? '+' : '-'}$${Math.abs(allInPL).toLocaleString('en-US', {maximumFractionDigits:0})}`;
 
                 let dailyEl = document.getElementById('daily-pl');
-                dailyEl.innerText = `${dailyPLVal >= 0 ? '+' : ''}$${Math.abs(dailyPLVal).toLocaleString('en-US', {minimumFractionDigits:2, maximumFractionDigits:2})}`;
-                dailyEl.className = `summary-val ${dailyPLVal >= 0 ? 'profit' : 'loss'}`;
+                dailyEl.innerText = `${dailyPLValHKD >= 0 ? '+' : '-'}$${Math.abs(dailyPLValHKD).toLocaleString('en-US', {minimumFractionDigits:2, maximumFractionDigits:2})}`;
+                dailyEl.className = `summary-val ${dailyPLValHKD >= 0 ? 'profit' : 'loss'}`;
             } else {
                 document.getElementById('total-asset').innerText = '********';
                 document.getElementById('total-cost').innerText = '********';
-                
                 let returnEl = document.getElementById('total-return');
                 returnEl.innerText = '********'; returnEl.className = 'summary-val';
-                
+                document.getElementById('total-div-banner').innerText = '💰 已實現及累積股息: ****';
                 let dailyEl = document.getElementById('daily-pl');
                 dailyEl.innerText = '********'; dailyEl.className = 'summary-val';
             }
-        }
+        };
 
-        // 🌟 策略渲染引擎 (Strategy Rendering Logic)
+        // 策略渲染引擎 (3.0 升級：加入戰績勝率 + 摩擦成本 + 目標止蝕雷達)
         window.renderStrategy = function() {
+            const kpiBox = document.getElementById('strategy-journal-kpis');
+            const alertsList = document.getElementById('strategy-alerts-list');
+            const weightList = document.getElementById('strategy-weight-list');
             const peList = document.getElementById('strategy-pe-list');
             const rangeList = document.getElementById('strategy-52w-list');
-            peList.innerHTML = ''; rangeList.innerHTML = '';
+            kpiBox.innerHTML = ''; alertsList.innerHTML = ''; weightList.innerHTML = ''; peList.innerHTML = ''; rangeList.innerHTML = '';
+
+            // 統計總手續費及賣出勝率
+            let totalFeesHKD = 0;
+            let sellWins = 0, sellTotal = 0;
+            let runningCostMap = {};
+            transactions.forEach(t => {
+                let sym = cleanTicker(t.symbol);
+                let fx = getFxRate(sym);
+                totalFeesHKD += (t.fee || 0) * fx;
+                let key = t.account + '_' + sym;
+                if (!runningCostMap[key]) runningCostMap[key] = { shares: 0, cost: 0 };
+                let rc = runningCostMap[key];
+                if (t.type === 'BUY') {
+                    rc.shares += t.shares;
+                    rc.cost += (t.shares * t.price) + (t.fee || 0);
+                } else if (t.type === 'SELL' && rc.shares > 0) {
+                    let avg = rc.cost / rc.shares;
+                    let pnl = (t.shares * t.price) - (t.fee || 0) - (avg * t.shares);
+                    sellTotal++;
+                    if (pnl > 0) sellWins++;
+                    rc.cost -= avg * t.shares;
+                    rc.shares = Math.max(0, rc.shares - t.shares);
+                }
+            });
+            let winRateStr = sellTotal > 0 ? `${((sellWins / sellTotal) * 100).toFixed(0)}% (${sellWins}勝${sellTotal - sellWins}負)` : '未有沽出紀錄';
+            kpiBox.innerHTML = `
+                <div class="kpi-mini-box">
+                    <div class="lbl">總交易筆數</div>
+                    <div class="val" style="color:#fff;">${transactions.length} 筆</div>
+                </div>
+                <div class="kpi-mini-box">
+                    <div class="lbl">沽出實戰勝率</div>
+                    <div class="val" style="color:${sellWins >= (sellTotal - sellWins) ? '#00E676' : '#FFD700'}; font-size:0.84rem;">${winRateStr}</div>
+                </div>
+                <div class="kpi-mini-box">
+                    <div class="lbl">累計總手續費</div>
+                    <div class="val loss">${isHidden ? '****' : `HK$${totalFeesHKD.toLocaleString('en-US',{maximumFractionDigits:0})}`}</div>
+                </div>
+            `;
 
             let holdings = calculateHoldings();
             let activeHoldings = holdings.filter(h => h.shares > 0);
 
-            if(activeHoldings.length === 0) {
-                peList.innerHTML = '<div style="color:#aaa; text-align:center; padding:10px;">無現有持倉</div>';
-                rangeList.innerHTML = '<div style="color:#aaa; text-align:center; padding:10px;">無現有持倉</div>';
+            if (activeHoldings.length === 0) {
+                alertsList.innerHTML = weightList.innerHTML = peList.innerHTML = rangeList.innerHTML = '<div style="color:#aaa; text-align:center; padding:10px;">無現有持倉</div>';
                 return;
             }
 
-            // --- 策略 1: PE 估值分析 ---
-            let peData = [];
+            let mergedMap = {};
+            let grandTotalHKD = 0;
             activeHoldings.forEach(h => {
-                let details = stockDetails[h.symbol] || {};
-                let pe = details.pe;
-                // 只過濾有正數 PE 的股票 (排除 #N/A 或虧損公司)
-                if (pe && pe > 0) peData.push({symbol: h.symbol, pe: pe});
+                let fx = getFxRate(h.symbol);
+                let curP = (marketPrices[h.symbol] > 0) ? marketPrices[h.symbol] : (h.totalCost / h.shares);
+                let valHKD = h.shares * curP * fx;
+                grandTotalHKD += valHKD;
+                if (!mergedMap[h.symbol]) {
+                    mergedMap[h.symbol] = { symbol: h.symbol, valHKD: 0, divHKD: 0, price: curP };
+                }
+                mergedMap[h.symbol].valHKD += valHKD;
+                mergedMap[h.symbol].divHKD += h.totalDiv * fx;
             });
-            // 按照 PE 由低至高排序 (越平越前)
-            peData.sort((a,b) => a.pe - b.pe); 
 
-            if(peData.length === 0) {
-                peList.innerHTML = '<div style="color:#aaa; padding:10px;">未能獲取足夠 P/E 數據</div>';
+            let mergedArr = Object.values(mergedMap).sort((a, b) => b.valHKD - a.valHKD);
+
+            // 🚨 目標價 / 止蝕價雷達清單
+            let alertCount = 0;
+            mergedArr.forEach(item => {
+                let tgt = stockTargets[item.symbol] || {};
+                if (tgt.tp > 0 || tgt.sl > 0) {
+                    alertCount++;
+                    let p = item.price;
+                    let statusBadge = `<span style="color:#aaa; font-size:0.78rem;">監控中</span>`;
+                    if (tgt.tp > 0 && p >= tgt.tp) statusBadge = `<span class="profit" style="font-weight:bold;">🎯 已達食糊目標 ($${tgt.tp})</span>`;
+                    else if (tgt.sl > 0 && p <= tgt.sl) statusBadge = `<span class="loss" style="font-weight:bold;">🛡️ 已穿防守止蝕 ($${tgt.sl})</span>`;
+                    else {
+                        let parts = [];
+                        if (tgt.tp > 0) parts.push(`距目標 +${(((tgt.tp - p)/p)*100).toFixed(1)}%`);
+                        if (tgt.sl > 0) parts.push(`距止蝕 -${(((p - tgt.sl)/p)*100).toFixed(1)}%`);
+                        statusBadge = `<span style="color:#FFD700; font-size:0.78rem;">${parts.join(' ｜ ')}</span>`;
+                    }
+                    alertsList.innerHTML += `
+                        <div class="strat-row">
+                            <div>
+                                <div class="strat-name">${getDisplayName(item.symbol)} <a href="${getFutuUrl(item.symbol)}" target="_blank" class="futu-link-btn" style="padding:1px 6px; font-size:0.66rem; margin-left:4px;">🐮富途</a></div>
+                                <div style="font-size:0.72rem; color:#888;">現價 $${p.toFixed(2)} ｜ 目標: ${tgt.tp || '-'} / 止蝕: ${tgt.sl || '-'}</div>
+                            </div>
+                            <div style="text-align:right;">${statusBadge}</div>
+                        </div>`;
+                }
+            });
+            if (alertCount === 0) {
+                alertsList.innerHTML = '<div style="color:#888; font-size:0.8rem; padding:8px 0;">尚未設定任何股票的目標價或止蝕價。</div>';
+            }
+
+            // 1. 重倉集中度 Top 5
+            mergedArr.slice(0, 5).forEach(item => {
+                let pct = grandTotalHKD > 0 ? ((item.valHKD / grandTotalHKD) * 100).toFixed(1) : 0;
+                let warn = pct > 25 ? '<span style="color:#FF1744; font-size:0.72rem;">(高度集中)</span>' : '';
+                weightList.innerHTML += `
+                    <div class="strat-row">
+                        <div>
+                            <div class="strat-name">${getDisplayName(item.symbol)} ${warn}</div>
+                            <div style="font-size:0.73rem; color:#888;">現價總值: ${isHidden ? '****' : `HK$${item.valHKD.toLocaleString('en-US',{maximumFractionDigits:0})}`} ${item.divHKD > 0 ? `｜ 收息 $${item.divHKD.toFixed(0)}` : ''}</div>
+                        </div>
+                        <div class="strat-val" style="color:#4DA8DA;">佔倉 ${pct}%</div>
+                    </div>`;
+            });
+
+            // 2. PE 估值分析
+            let peData = [];
+            mergedArr.forEach(item => {
+                let details = stockDetails[item.symbol] || {};
+                if (details.pe && details.pe > 0) peData.push({ symbol: item.symbol, pe: Number(details.pe) });
+            });
+            peData.sort((a, b) => a.pe - b.pe);
+
+            if (peData.length === 0) {
+                peList.innerHTML = '<div style="color:#aaa; padding:10px;">未能獲取足夠 P/E 數據 (請先點擊頂部 🔄 現價)</div>';
             } else {
                 peData.forEach(item => {
-                    let peAdvice = ""; let color = "";
-                    if(item.pe < 15) { peAdvice = "偏平"; color = "#00E676"; }
-                    else if(item.pe <= 30) { peAdvice = "合理"; color = "#FFD700"; }
-                    else { peAdvice = "偏貴"; color = "#FF1744"; }
-                    
+                    let peAdvice = item.pe < 15 ? "偏平" : (item.pe <= 30 ? "合理" : "偏貴");
+                    let color = item.pe < 15 ? "#00E676" : (item.pe <= 30 ? "#FFD700" : "#FF1744");
                     peList.innerHTML += `
                         <div class="strat-row">
-                            <div class="strat-name">${item.symbol}</div>
+                            <div class="strat-name">${getDisplayName(item.symbol)}</div>
                             <div class="strat-val" style="color:${color}">P/E: ${item.pe.toFixed(2)} <span style="font-size:0.75rem">(${peAdvice})</span></div>
-                        </div>
-                    `;
+                        </div>`;
                 });
             }
 
-            // --- 策略 2: 52週高低位雷達 ---
+            // 3. 52週高低位強弱雷達
             let rangeDataCount = 0;
-            activeHoldings.forEach(h => {
-                let details = stockDetails[h.symbol] || {};
-                let price = marketPrices[h.symbol] || (h.totalCost / h.shares);
-                let high = details.high52; let low = details.low52;
+            mergedArr.forEach(item => {
+                let details = stockDetails[item.symbol] || {};
+                let price = item.price;
+                let high = Number(details.high52) || 0;
+                let low = Number(details.low52) || 0;
                 
-                if(high && low && high > low) {
+                if (high > 0 && low > 0 && high > low) {
                     rangeDataCount++;
-                    let rangePct = ((price - low) / (high - low)) * 100;
-                    rangePct = Math.max(0, Math.min(100, rangePct)); // 鎖定在 0-100% 之間
-                    
-                    let barColor = "#00E676"; // 綠色：接近谷底 (< 30%)
-                    let textAdvice = "⚡ 接近底部";
-                    if(rangePct > 70) { barColor = "#FF1744"; textAdvice = "🔥 接近頂部"; }
-                    else if(rangePct >= 30 && rangePct <= 70) { barColor = "#FFD700"; textAdvice = "⚖️ 區間徘徊"; }
+                    let rangePct = Math.max(0, Math.min(100, ((price - low) / (high - low)) * 100));
+                    let fromLow = (((price - low) / low) * 100).toFixed(1);
+                    let fromHigh = (((price - high) / high) * 100).toFixed(1);
+                    let barColor = rangePct < 30 ? "#00E676" : (rangePct > 70 ? "#FF1744" : "#FFD700");
+                    let textAdvice = rangePct < 30 ? "⚡ 接近底部" : (rangePct > 70 ? "🔥 接近頂部" : "⚖️ 區間徘徊");
 
                     rangeList.innerHTML += `
                         <div class="strat-row" style="flex-direction:column; align-items:flex-start;">
                             <div style="display:flex; justify-content:space-between; width:100%;">
-                                <div class="strat-name">${h.symbol} <span style="font-size:0.7rem; color:#aaa; font-weight:normal;">現價 $${price.toFixed(2)}</span></div>
+                                <div class="strat-name">${getDisplayName(item.symbol)} <span style="font-size:0.73rem; color:#aaa; font-weight:normal;">$${price.toFixed(2)}</span></div>
                                 <div class="strat-val" style="color:${barColor}">${textAdvice}</div>
                             </div>
-                            <div style="display:flex; justify-content:space-between; width:100%; font-size:0.7rem; color:#888; margin-top:8px;">
-                                <span>$${low} (低)</span>
-                                <div class="progress-bg" style="flex:1; margin:0 15px;">
+                            <div style="display:flex; justify-content:space-between; width:100%; font-size:0.7rem; color:#888; margin-top:8px; align-items:center;">
+                                <span>$${low}</span>
+                                <div class="progress-bg" style="flex:1; margin:0 12px; margin-top:0;">
                                     <div class="progress-bar" style="width:${rangePct}%; background-color:${barColor};"></div>
                                 </div>
-                                <span>$${high} (高)</span>
+                                <span>$${high}</span>
                             </div>
-                        </div>
-                    `;
+                            <div style="display:flex; justify-content:space-between; width:100%; font-size:0.7rem; color:#aaa; margin-top:4px;">
+                                <span>距52W低: <b class="profit">+${fromLow}%</b></span>
+                                <span>距52W高: <b class="loss">${fromHigh}%</b></span>
+                            </div>
+                        </div>`;
                 }
             });
-            if(rangeDataCount === 0) rangeList.innerHTML = '<div style="color:#aaa; padding:10px;">未能獲取足夠 52週 數據</div>';
+            if (rangeDataCount === 0) rangeList.innerHTML = '<div style="color:#aaa; padding:10px;">未能獲取足夠 52週 數據</div>';
         };
 
-       // 🌟 分頁切換器 (Bottom Nav Logic) - 修復黑畫面 Bug
-       window.switchPage = function(page) {
+        window.switchPage = function(page) {
             document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
             if (page === 'dashboard') {
                 document.querySelectorAll('.nav-item')[0].classList.add('active');
-                document.getElementById('page-dashboard').classList.remove('hidden'); // 搣走隱形斗篷
-                document.getElementById('page-strategy').classList.add('hidden');     // 著上隱形斗篷
-                document.getElementById('add-btn').style.display = 'flex'; // 顯示浮動 + 號
+                document.getElementById('page-dashboard').classList.remove('hidden');
+                document.getElementById('page-strategy').classList.add('hidden');
+                document.getElementById('add-btn').style.display = 'flex';
                 renderDashboard();
             } else {
                 document.querySelectorAll('.nav-item')[1].classList.add('active');
-                document.getElementById('page-dashboard').classList.add('hidden');     // 著上隱形斗篷
-                document.getElementById('page-strategy').classList.remove('hidden'); // 搣走隱形斗篷
-                document.getElementById('add-btn').style.display = 'none'; // 隱藏浮動 + 號以免阻住視線
+                document.getElementById('page-dashboard').classList.add('hidden');
+                document.getElementById('page-strategy').classList.remove('hidden');
+                document.getElementById('add-btn').style.display = 'none';
                 renderStrategy();
             }
         };
 
-        window.openStockHistory = function(account, symbol) {
-            let cleanTarget = cleanTicker(symbol); let niceName = getDisplayName(cleanTarget);
-            document.getElementById('history-title').innerText = `📑 ${niceName} (${account})`;
-            const container = document.getElementById('history-list-container'); container.innerHTML = '';
+        // 切換個股彈窗內「歷史與設定」 vs 「溝貨沙盤」
+        window.switchStockModalTab = function(tabName) {
+            const isHist = (tabName === 'hist');
+            document.getElementById('seg-btn-hist').classList.toggle('active', isHist);
+            document.getElementById('seg-btn-sim').classList.toggle('active', !isHist);
+            document.getElementById('stock-tab-hist').classList.toggle('hidden', !isHist);
+            document.getElementById('stock-tab-sim').classList.toggle('hidden', isHist);
+            if (!isHist) runPositionSim();
+        };
+
+        // 🧮 方案 3：溝貨 / 加倉沙盤模擬核心引擎
+        window.adjustSimQty = function(delta) {
+            const input = document.getElementById('sim-buy-shares');
+            const cur = parseFloat(input.value) || 0;
+            input.value = cur + delta;
+            runPositionSim();
+        };
+
+        window.runPositionSim = function() {
+            const { account, symbol } = activeModalContext;
+            if (!symbol) return;
+            const outBox = document.getElementById('sim-result-output');
+            const holdings = calculateHoldings();
+            const stock = holdings.find(h => h.account === account && h.symbol === symbol) || { shares: 0, totalCost: 0 };
             
+            let fx = getFxRate(symbol);
+            let curPrefix = isUSDStock(symbol) ? 'US$' : '$';
+            let curAvg = stock.shares > 0 ? (stock.totalCost / stock.shares) : 0;
+            let curMktPrice = (marketPrices[symbol] > 0) ? marketPrices[symbol] : curAvg;
+
+            let simShares = parseFloat(document.getElementById('sim-buy-shares').value) || 0;
+            let simPrice = parseFloat(document.getElementById('sim-buy-price').value) || curMktPrice;
+
+            // 計算全倉現有總市值 (HKD) 以評估加倉後集中度
+            let allActive = holdings.filter(h => h.shares > 0);
+            let grandTotalHKD = 0;
+            allActive.forEach(s => {
+                let sP = (marketPrices[s.symbol] > 0) ? marketPrices[s.symbol] : (s.totalCost / s.shares);
+                grandTotalHKD += s.shares * sP * getFxRate(s.symbol);
+            });
+
+            if (simShares <= 0 || simPrice <= 0) {
+                outBox.innerHTML = `<div style="color:#888; font-size:0.8rem; text-align:center;">現有持倉 ${stock.shares.toLocaleString()} 股 (均價 ${curPrefix}${curAvg.toFixed(3)})。<br>請在上方輸入擬買入股數預演新均價！</div>`;
+                return;
+            }
+
+            let addedCapital = simShares * simPrice;
+            let newTotalShares = stock.shares + simShares;
+            let newTotalCost = stock.totalCost + addedCapital;
+            let newAvgCost = newTotalCost / newTotalShares;
+
+            let oldBreakEvenPct = curMktPrice > 0 && curAvg > curMktPrice ? (((curAvg - curMktPrice) / curMktPrice) * 100).toFixed(1) : '0.0';
+            let newBreakEvenPct = curMktPrice > 0 && newAvgCost > curMktPrice ? (((newAvgCost - curMktPrice) / curMktPrice) * 100).toFixed(1) : '0.0';
+
+            let newStockValHKD = (stock.shares * curMktPrice + addedCapital) * fx;
+            let newGrandTotalHKD = grandTotalHKD + (addedCapital * fx);
+            let newWeightPct = newGrandTotalHKD > 0 ? ((newStockValHKD / newGrandTotalHKD) * 100).toFixed(1) : '100.0';
+            let weightWarn = parseFloat(newWeightPct) > 25 ? `<div style="margin-top:8px; padding:6px 8px; background:rgba(255,215,0,0.14); border:1px solid rgba(255,215,0,0.5); border-radius:6px; color:#FFD700; font-size:0.74rem;">⚠️ 風險提示：加倉後此股佔總資產達 <b>${newWeightPct}%</b> (>25% 高度集中)！</div>` : '';
+
+            outBox.innerHTML = `
+                <div class="sim-compare-row">
+                    <span style="color:#999;">所需追加資金:</span>
+                    <span style="font-weight:bold; color:#FFD700;">${curPrefix}${addedCapital.toLocaleString('en-US', {minimumFractionDigits:2, maximumFractionDigits:2})}</span>
+                </div>
+                <div class="sim-compare-row">
+                    <span style="color:#999;">持倉股數變化:</span>
+                    <span>${stock.shares.toLocaleString()} 股 ➡️ <b>${newTotalShares.toLocaleString()} 股</b></span>
+                </div>
+                <div class="sim-compare-row">
+                    <span style="color:#999;">平均成本變化:</span>
+                    <span>${curPrefix}${curAvg.toFixed(3)} ➡️ <b style="color:#00E676;">${curPrefix}${newAvgCost.toFixed(3)}</b></span>
+                </div>
+                <div class="sim-compare-row">
+                    <span style="color:#999;">距現價回本所需升幅:</span>
+                    <span>+${oldBreakEvenPct}% ➡️ <b style="color:#4DA8DA;">+${newBreakEvenPct}%</b></span>
+                </div>
+                <div class="sim-compare-row">
+                    <span style="color:#999;">加倉後佔總倉位比重:</span>
+                    <span style="font-weight:bold;">${newWeightPct}%</span>
+                </div>
+                ${weightWarn}
+            `;
+        };
+
+        window.openStockHistory = function(account, symbol) {
+            let cleanTarget = cleanTicker(symbol);
+            activeModalContext = { account, symbol: cleanTarget };
+            document.getElementById('history-title').innerText = `📑 ${getDisplayName(cleanTarget)} (${account})`;
+            
+            // 渲染頂部 🐮 富途牛牛 + Yahoo 財經直通連結
+            document.getElementById('modal-quote-links').innerHTML = `
+                <a href="${getFutuUrl(cleanTarget)}" target="_blank" rel="noopener" class="futu-link-btn">🐮 富途牛牛 ↗</a>
+                <a href="${getYahooWebUrl(cleanTarget)}" target="_blank" rel="noopener" class="sub-quote-link">🌐 Yahoo</a>
+            `;
+
+            switchStockModalTab('hist');
+
+            const tgt = stockTargets[cleanTarget] || {};
+            document.getElementById('override-stock-name').value = getStockNameOnly(cleanTarget);
+            document.getElementById('override-stock-price').value = marketPrices[cleanTarget] || '';
+            document.getElementById('override-target-price').value = tgt.tp || '';
+            document.getElementById('override-stop-price').value = tgt.sl || '';
+
+            // 預設沙盤模擬價為最新現價
+            document.getElementById('sim-buy-shares').value = 500;
+            document.getElementById('sim-buy-price').value = marketPrices[cleanTarget] || '';
+
+            document.getElementById('sim-convert-btn').onclick = function() {
+                const simShares = parseFloat(document.getElementById('sim-buy-shares').value);
+                const simPrice = parseFloat(document.getElementById('sim-buy-price').value);
+                if (!simShares || !simPrice) return alert("請先輸入有效的模擬股數與買入價！");
+                document.getElementById('history-modal').style.display = 'none';
+                editingTxnId = null;
+                document.getElementById('transaction-modal-title').innerText = "⚡ 沙盤轉正式買入紀錄";
+                document.getElementById('btn-save').innerText = "記錄交易";
+                document.getElementById('input-type').value = 'BUY';
+                document.getElementById('input-account').value = account;
+                document.getElementById('input-symbol').value = cleanTarget;
+                document.getElementById('input-custom-name').value = getStockNameOnly(cleanTarget);
+                document.getElementById('input-shares').value = simShares;
+                document.getElementById('input-price').value = simPrice;
+                document.getElementById('input-fee').value = '';
+                document.getElementById('input-note').value = '經溝貨沙盤推演後加倉';
+                setSelectedTagsArray(['#溝淡降本']);
+                document.getElementById('input-date').valueAsDate = new Date();
+                document.getElementById('add-modal').style.display = 'flex';
+            };
+
+            document.getElementById('override-save-btn').onclick = async function() {
+                const newName = document.getElementById('override-stock-name').value.trim();
+                const newPrice = parseFloat(document.getElementById('override-stock-price').value);
+                const newTp = parseFloat(document.getElementById('override-target-price').value);
+                const newSl = parseFloat(document.getElementById('override-stop-price').value);
+                let updates = {};
+                if (newName) {
+                    cloudStockNames[cleanTarget] = newName;
+                    updates.stockNames = cloudStockNames;
+                }
+                if (!isNaN(newPrice) && newPrice > 0) {
+                    marketPrices[cleanTarget] = newPrice;
+                    if (!stockDetails[cleanTarget]) stockDetails[cleanTarget] = {};
+                    stockDetails[cleanTarget].stale = false;
+                    stockDetails[cleanTarget].source = '手動鎖價';
+                    updates.marketPrices = marketPrices;
+                    updates.stockDetails = stockDetails;
+                }
+                stockTargets[cleanTarget] = {
+                    tp: (!isNaN(newTp) && newTp > 0) ? newTp : 0,
+                    sl: (!isNaN(newSl) && newSl > 0) ? newSl : 0
+                };
+                updates.stockTargets = stockTargets;
+
+                await setDoc(doc(db, "users", currentUser.uid), updates, { merge: true });
+                document.getElementById('history-title').innerText = `📑 ${getDisplayName(cleanTarget)} (${account})`;
+                renderDashboard();
+                if (!document.getElementById('page-strategy').classList.contains('hidden')) renderStrategy();
+                alert("✅ 已儲存中文名稱、現價及目標/止蝕價設定！");
+            };
+
+            const container = document.getElementById('history-list-container'); container.innerHTML = '';
             const txns = transactions.filter(t => t.account === account && cleanTicker(t.symbol) === cleanTarget).reverse();
             txns.forEach(t => {
-                let typeStr = t.type === 'BUY' ? '買入' : '賣出'; let typeClass = t.type === 'BUY' ? 'type-buy' : 'type-sell';
+                let typeStr = t.type === 'BUY' ? '買入' : (t.type === 'SELL' ? '賣出' : '派息');
+                let typeClass = t.type === 'BUY' ? 'type-buy' : (t.type === 'SELL' ? 'type-sell' : 'type-div');
+                let detailLine = t.type === 'DIVIDEND'
+                    ? `實收股息: $${(t.shares * t.price - (t.fee || 0)).toFixed(2)}`
+                    : `成交: ${t.shares}股 @ $${t.price} (總額 $${(t.shares * t.price).toLocaleString()})`;
+                let tagsPills = (t.tags || []).map(tg => `<span class="note-pill">${tg}</span>`).join('');
+                let noteLine = t.note ? `<p style="color:#9ad1ff; font-size:0.76rem; margin-top:4px;">📝 ${t.note}</p>` : '';
                 container.innerHTML += `
                     <div class="history-item">
                         <div class="history-detail">
                             <span class="${typeClass}">[${typeStr}]</span> ${t.date}
-                            <p>成交: ${t.shares}股 @ $${t.price}</p>
-                            ${t.fee > 0 ? `<p>手續費: $${t.fee}</p>` : ''}
+                            <p>${detailLine} ${t.fee > 0 ? `｜ 手續費 $${t.fee}` : ''}</p>
+                            ${tagsPills ? `<div>${tagsPills}</div>` : ''}
+                            ${noteLine}
                         </div>
                         <div class="history-actions">
                             <button class="history-edit" onclick="openEditTransaction('${t.id}')" title="修改此紀錄">✏️</button>
@@ -926,78 +1830,151 @@
                         </div>
                     </div>`;
             });
-            container.innerHTML += `<div style="text-align:center; margin-top:20px; padding-top:15px; border-top:1px solid #444;"><button class="btn btn-cancel" style="background:#FF1744; width:100%; border-radius:8px;" onclick="deleteAllTransactions('${account}', '${cleanTarget}')">🗑️ 清空此股票全部紀錄</button></div>`;
+            container.innerHTML += `<div style="text-align:center; margin-top:14px; padding-top:12px; border-top:1px solid #444;"><button class="btn btn-cancel" style="background:#FF1744; width:100%; border-radius:8px;" onclick="deleteAllTransactions('${account}', '${cleanTarget}')">🗑️ 清空此股票全部紀錄</button></div>`;
             document.getElementById('history-modal').style.display = 'flex';
         };
 
         window.openEditTransaction = function(docId) {
             const txn = transactions.find(t => t.id === docId); if (!txn) return;
-            editingTxnId = docId; document.getElementById('input-type').value = txn.type; document.getElementById('input-date').value = txn.date; document.getElementById('input-account').value = txn.account; document.getElementById('input-symbol').value = getDisplayName(txn.symbol); document.getElementById('input-shares').value = txn.shares; document.getElementById('input-price').value = txn.price; document.getElementById('input-fee').value = txn.fee || 0;
-            document.getElementById('transaction-modal-title').innerText = "✏️ 修改交易紀錄"; document.getElementById('btn-save').innerText = "儲存修改";
-            document.getElementById('history-modal').style.display = 'none'; document.getElementById('add-modal').style.display = 'flex'; updateAvailableSharesHint();
+            editingTxnId = docId;
+            let sym = cleanTicker(txn.symbol);
+            document.getElementById('smart-parse-input').value = '';
+            document.getElementById('input-type').value = txn.type;
+            document.getElementById('input-date').value = txn.date;
+            document.getElementById('input-account').value = txn.account;
+            document.getElementById('input-symbol').value = sym;
+            document.getElementById('input-custom-name').value = getStockNameOnly(sym);
+            document.getElementById('input-shares').value = txn.shares;
+            document.getElementById('input-price').value = txn.price;
+            document.getElementById('input-fee').value = txn.fee || 0;
+            document.getElementById('input-note').value = txn.note || '';
+            setSelectedTagsArray(txn.tags || []);
+            document.getElementById('transaction-modal-title').innerText = "✏️ 修改交易紀錄";
+            document.getElementById('btn-save').innerText = "儲存修改";
+            document.getElementById('history-modal').style.display = 'none';
+            document.getElementById('add-modal').style.display = 'flex';
+            updateAvailableSharesHint();
         };
 
-        window.deleteTransaction = async function(docId) { if(confirm("確定刪除這筆單一交易？")) { await deleteDoc(doc(db, "users", currentUser.uid, "transactions", docId)); transactions = transactions.filter(t => t.id !== docId); document.getElementById('history-modal').style.display = 'none'; renderDashboard(); } };
+        window.deleteTransaction = async function(docId) {
+            if (confirm("確定刪除這筆單一紀錄？")) {
+                await deleteDoc(doc(db, "users", currentUser.uid, "transactions", docId));
+                transactions = transactions.filter(t => t.id !== docId);
+                document.getElementById('history-modal').style.display = 'none';
+                renderDashboard();
+            }
+        };
+
         window.deleteAllTransactions = async function(account, symbol) {
             let cleanTarget = cleanTicker(symbol); let niceName = getDisplayName(cleanTarget);
-            if(confirm(`⚠️ 極度危險：確定要永久刪除「${account}」裡面「${niceName}」的 所有交易紀錄 嗎？此動作無法復原！`)) {
-                const txnsToDelete = transactions.filter(t => t.account === account && cleanTicker(t.symbol) === cleanTarget); const batch = writeBatch(db);
-                txnsToDelete.forEach(t => { batch.delete(doc(db, "users", currentUser.uid, "transactions", t.id)); }); await batch.commit();
-                transactions = transactions.filter(t => !(t.account === account && cleanTicker(t.symbol) === cleanTarget)); document.getElementById('history-modal').style.display = 'none'; renderDashboard();
+            if (confirm(`⚠️ 極度危險：確定要永久刪除「${account}」裡面「${niceName}」的所有紀錄嗎？此動作無法復原！`)) {
+                const txnsToDelete = transactions.filter(t => t.account === account && cleanTicker(t.symbol) === cleanTarget);
+                const batch = writeBatch(db);
+                txnsToDelete.forEach(t => batch.delete(doc(db, "users", currentUser.uid, "transactions", t.id)));
+                await batch.commit();
+                transactions = transactions.filter(t => !(t.account === account && cleanTicker(t.symbol) === cleanTarget));
+                document.getElementById('history-modal').style.display = 'none';
+                renderDashboard();
             }
         };
 
         window.exportCSV = function() {
             if (transactions.length === 0) { alert("沒有交易紀錄可供匯出！"); return; }
-            let csvContent = "\uFEFFDate,Type,Account,Symbol,Shares,Price,Fee\n";
-            transactions.forEach(t => { let formattedSymbol = cleanTicker(t.symbol); let row = `${t.date},${t.type},"${t.account}","${formattedSymbol}",${t.shares},${t.price},${t.fee}`; csvContent += row + "\n"; });
-            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' }); const link = document.createElement("a"); link.href = URL.createObjectURL(blob); link.download = `QuantCraft_Transactions_${new Date().toISOString().split('T')[0]}.csv`; document.body.appendChild(link); link.click(); document.body.removeChild(link);
+            let csvContent = "\uFEFFDate,Type,Account,Symbol,Name,Shares,Price,Fee,Tags,Note\n";
+            transactions.forEach(t => {
+                let sym = cleanTicker(t.symbol);
+                let name = getStockNameOnly(sym).replace(/"/g, '""');
+                let tagsStr = (t.tags || []).join(' ').replace(/"/g, '""');
+                let noteStr = (t.note || '').replace(/"/g, '""');
+                let row = `${t.date},${t.type},"${t.account}","${sym}","${name}",${t.shares},${t.price},${t.fee || 0},"${tagsStr}","${noteStr}"`;
+                csvContent += row + "\n";
+            });
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const link = document.createElement("a");
+            link.href = URL.createObjectURL(blob);
+            link.download = `QuantCraft_Transactions_${new Date().toISOString().split('T')[0]}.csv`;
+            document.body.appendChild(link); link.click(); document.body.removeChild(link);
         };
 
         document.getElementById('csv-file-input').addEventListener('change', function(e) {
-            const file = e.target.files[0]; if (!file || !currentUser) return; const reader = new FileReader();
+            const file = e.target.files[0]; if (!file || !currentUser) return;
+            const reader = new FileReader();
             reader.onload = async function(event) {
                 try {
-                    const csvText = event.target.result; const rows = csvText.split(/\r?\n/).filter(row => row.trim() !== ""); if (rows.length < 2) return;
-                    const firstLine = rows[0]; const delimiter = (firstLine.split('\t').length > firstLine.split(',').length) ? '\t' : ',';
-                    const batch = writeBatch(db); let importCount = 0; const cleanNum = (str) => { if (!str) return 0; return parseFloat(str.replace(/[^0-9.-]+/g, "")) || 0; };
+                    const csvText = event.target.result;
+                    const rows = csvText.split(/\r?\n/).filter(row => row.trim() !== "");
+                    if (rows.length < 2) return;
+                    const headerCols = rows[0].toLowerCase().split(',');
+                    const hasNameCol = headerCols.includes('name');
+                    const delimiter = (rows[0].split('\t').length > rows[0].split(',').length) ? '\t' : ',';
+                    const batch = writeBatch(db); let importCount = 0;
+                    const cleanNum = (str) => { if (!str) return 0; return parseFloat(str.replace(/[^0-9.-]+/g, "")) || 0; };
+                    
                     for (let i = 1; i < rows.length; i++) {
                         let cols = delimiter === ',' ? rows[i].split(/,(?=(?:(?:[^"]*"){2})*[^"]*$)/) : rows[i].split('\t');
                         if (cols.length >= 6) {
                             let rawSymbol = cleanTicker(cols[3].replace(/"/g, '').trim());
-                            const newTxn = { date: cols[0].trim() || new Date().toISOString().split('T')[0], type: (cols[1].trim().toUpperCase() === 'SELL') ? 'SELL' : 'BUY', account: cols[2].replace(/"/g, '').trim() || '預設戶口', symbol: rawSymbol, shares: cleanNum(cols[4]), price: cleanNum(cols[5]), fee: cleanNum(cols[6]), timestamp: new Date(cols[0].trim()).getTime() || new Date().getTime() };
-                            if (newTxn.shares > 0) { batch.set(doc(collection(db, "users", currentUser.uid, "transactions")), newTxn); importCount++; }
+                            let rawType = cols[1].trim().toUpperCase();
+                            let parsedType = (rawType === 'SELL') ? 'SELL' : (rawType === 'DIVIDEND' || rawType === 'DIV' ? 'DIVIDEND' : 'BUY');
+                            let offset = hasNameCol ? 1 : 0;
+                            if (hasNameCol && cols[4]) {
+                                let importedName = cols[4].replace(/"/g, '').trim();
+                                if (importedName) cloudStockNames[rawSymbol] = importedName;
+                            }
+                            let importedTags = cols[7 + offset] ? cols[7 + offset].replace(/"/g, '').trim().split(/\s+/).filter(Boolean) : [];
+                            let importedNote = cols[8 + offset] ? cols[8 + offset].replace(/"/g, '').trim() : '';
+
+                            const newTxn = {
+                                date: cols[0].trim() || new Date().toISOString().split('T')[0],
+                                type: parsedType,
+                                account: cols[2].replace(/"/g, '').trim() || '預設戶口',
+                                symbol: rawSymbol,
+                                shares: cleanNum(cols[4 + offset]),
+                                price: cleanNum(cols[5 + offset]),
+                                fee: cleanNum(cols[6 + offset]),
+                                tags: importedTags,
+                                note: importedNote,
+                                timestamp: new Date(cols[0].trim()).getTime() || new Date().getTime()
+                            };
+                            if (newTxn.shares > 0) {
+                                batch.set(doc(collection(db, "users", currentUser.uid, "transactions")), newTxn);
+                                importCount++;
+                            }
                         }
                     }
-                    if (importCount > 0) { alert(`🔄 正在匯入 ${importCount} 筆交易...`); await batch.commit(); alert("✅ 匯入成功！"); fetchTransactionsFromCloud(); } else { alert("❌ 格式不符"); }
+                    if (importCount > 0) {
+                        alert(`🔄 正在匯入 ${importCount} 筆紀錄...`);
+                        await batch.commit();
+                        await setDoc(doc(db, "users", currentUser.uid), { stockNames: cloudStockNames }, { merge: true });
+                        alert("✅ 匯入成功！");
+                        fetchTransactionsFromCloud();
+                    } else { alert("❌ 格式不符"); }
                 } catch (err) { alert("⚠️ 匯入失敗: " + err.message); }
                 document.getElementById('csv-file-input').value = ''; 
-            }; reader.readAsText(file); 
+            };
+            reader.readAsText(file); 
         });
 
         window.switchTab = function(tab) { currentTab = tab; renderTabs(); renderDashboard(); };
         
         document.getElementById('add-btn').addEventListener('click', () => { 
-            editingTxnId = null; document.getElementById('transaction-modal-title').innerText = "新增交易紀錄"; document.getElementById('btn-save').innerText = "記錄交易";
-            ['input-symbol','input-shares','input-price','input-fee','input-current-market-price'].forEach(id => document.getElementById(id).value = '');
-            document.getElementById('validated-name').innerText = ''; document.getElementById('input-date').valueAsDate = new Date();
-            document.getElementById('add-modal').style.display = 'flex'; updateAvailableSharesHint(); 
+            editingTxnId = null;
+            document.getElementById('transaction-modal-title').innerText = "新增交易 / 派息紀錄";
+            document.getElementById('btn-save').innerText = "記錄交易";
+            document.getElementById('input-type').value = 'BUY';
+            ['smart-parse-input','input-symbol','input-custom-name','input-shares','input-price','input-fee','input-current-market-price','input-note'].forEach(id => document.getElementById(id).value = '');
+            setSelectedTagsArray([]);
+            document.getElementById('validated-name').innerText = '';
+            document.getElementById('input-date').valueAsDate = new Date();
+            document.getElementById('add-modal').style.display = 'flex';
+            updateAvailableSharesHint(); 
         });
         
         document.getElementById('toggle-visibility').addEventListener('click', function() { 
             isHidden = !isHidden; 
             this.innerText = isHidden ? '🙈' : '👁️'; 
-            if(isHidden) { 
-                document.getElementById('total-asset').innerText = '********'; 
-                document.getElementById('total-cost').innerText = '********'; 
-                document.getElementById('total-return').innerText = '********'; 
-                document.getElementById('total-return').className = 'summary-val'; 
-                document.getElementById('daily-pl').innerText = '********'; 
-                document.getElementById('daily-pl').className = 'summary-val'; 
-                document.getElementById('chart-section').style.display = 'none'; 
-            } else { 
-                renderDashboard(); 
-            } 
+            renderDashboard(); 
+            if (!document.getElementById('page-strategy').classList.contains('hidden')) renderStrategy();
         });
     </script>
 </body>
